@@ -144,10 +144,9 @@ where
             0 // it's not, maybe it was produced by another vecmap
         };
 
-        for idx in from..self.v.len() {
-            if self.v[idx].0 > *key.key {
-                let (key, value) = &self.v[idx];
-                return Some((KeyRef { min_idx: idx, key }, value));
+        for (idx, (k, v)) in self.v.iter().enumerate().skip(from) {
+            if k > key.key {
+                return Some((KeyRef { min_idx: idx, key: k }, v));
             }
         }
         None

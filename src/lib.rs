@@ -113,6 +113,10 @@ mod alloc_prelude {
 #[allow(unused_imports)]
 pub(crate) use alloc_prelude::*;
 pub(crate) use scheduler::debug::*;
+// With both `std` and `embassy` on, std wins and the embassy backend is
+// compiled out; reference its deps so they aren't reported as unused.
+#[cfg(all(feature = "std", feature = "embassy"))]
+use {embassy_futures as _, embassy_sync as _, embassy_time as _};
 
 pub use self::actions::*;
 pub use self::ids::*;
