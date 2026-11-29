@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Creates a Duration value using the same syntax as in LF."><title>delay in reactor_rs::prelude - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="reactor_rs" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.1 (20ddd0171 2026-11-25)" data-channel="1.100.1" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">delay</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../reactor_rs/index.html">reactor_<wbr>rs</a><span class="version">0.1.0</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"><h2><a href="index.html">In reactor_<wbr>rs::<wbr>prelude</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">reactor_rs</a>::<wbr><a href="index.html">prelude</a></div><h1>Macro <span class="macro">delay</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/reactor_rs/util.rs.html#92-121">Source</a> </span></div><pre class="rust item-decl"><code>macro_rules! delay {
+    (0) =&gt; { ... };
+    ($amount:tt ns) =&gt; { ... };
+    ($amount:tt nsec) =&gt; { ... };
+    ($amount:tt nsecs) =&gt; { ... };
+    ($amount:tt us) =&gt; { ... };
+    ($amount:tt usec) =&gt; { ... };
+    ($amount:tt usecs) =&gt; { ... };
+    ($amount:tt ms) =&gt; { ... };
+    ($amount:tt msec) =&gt; { ... };
+    ($amount:tt msecs) =&gt; { ... };
+    ($amount:tt s) =&gt; { ... };
+    ($amount:tt sec) =&gt; { ... };
+    ($amount:tt secs) =&gt; { ... };
+    ($amount:tt second) =&gt; { ... };
+    ($amount:tt seconds) =&gt; { ... };
+    ($amount:tt min) =&gt; { ... };
+    ($amount:tt mins) =&gt; { ... };
+    ($amount:tt minute) =&gt; { ... };
+    ($amount:tt minutes) =&gt; { ... };
+    ($amount:tt h) =&gt; { ... };
+    ($amount:tt hour) =&gt; { ... };
+    ($amount:tt hours) =&gt; { ... };
+    ($amount:tt d) =&gt; { ... };
+    ($amount:tt day) =&gt; { ... };
+    ($amount:tt days) =&gt; { ... };
+    ($amount:tt week) =&gt; { ... };
+    ($amount:tt weeks) =&gt; { ... };
+    ($amount:tt $i:ident) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Creates a <a href="../struct.Duration.html" title="struct reactor_rs::prelude::Duration">Duration</a> value using the same syntax as in LF.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>core::time::Duration;
+<span class="kw">use </span>reactor_rs::delay;
+
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(<span class="number">10 </span>ns), Duration::from_nanos(<span class="number">10</span>));
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(<span class="number">10 </span>ms), <span class="macro">delay!</span>(<span class="number">10 </span>msec));
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(<span class="number">10 </span>msec), Duration::from_millis(<span class="number">10</span>));
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(<span class="number">10 </span>sec), Duration::from_secs(<span class="number">10</span>));
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(<span class="number">2 </span>min), <span class="macro">delay!</span>(<span class="number">120 </span>s));
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(<span class="number">0</span>), Duration::from_secs(<span class="number">0</span>));
+
+<span class="kw">let </span>x = <span class="number">2</span>;
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(x min), <span class="macro">delay!</span>(<span class="number">120 </span>s));
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>((<span class="number">1</span>+<span class="number">2</span>) min), <span class="macro">delay!</span>(<span class="number">180 </span>s));
+
+<span class="comment">// more verbose aliases
+</span><span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(<span class="number">2 </span>min), <span class="macro">delay!</span>(<span class="number">2 </span>minutes));
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(<span class="number">2 </span>h), <span class="macro">delay!</span>(<span class="number">2 </span>hours));
+<span class="macro">assert_eq!</span>(<span class="macro">delay!</span>(<span class="number">1 </span>week), <span class="macro">delay!</span>(<span class="number">7 </span>days));
+</code></pre></div></div></details></section></div></main></body></html>

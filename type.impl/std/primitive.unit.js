@@ -1,5 +1,5 @@
 (function() {
-    var type_impls = Object.fromEntries([["reactor_rt",[]]]);
+    var type_impls = Object.fromEntries([["reactor_rs",[]]]);
     if (window.register_type_impls) {
         window.register_type_impls(type_impls);
     } else {
