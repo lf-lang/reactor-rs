@@ -46,8 +46,8 @@ impl EventTag {
     /// of the app.
     ///
     /// ```no_run
-    /// # use reactor_rt::Instant;
-    /// # use reactor_rt::EventTag;
+    /// # use reactor_rs::Instant;
+    /// # use reactor_rs::EventTag;
     /// # let t0: Instant = unimplemented!();
     /// # let tag1: EventTag = unimplemented!();
     /// assert_eq!(tag1.duration_since_start(), tag1.to_logical_time(t0) - t0)

@@ -69,7 +69,7 @@ pub(crate) fn do_write<X>(
 ///
 /// ```
 /// use core::time::Duration;
-/// use reactor_rt::delay;
+/// use reactor_rs::delay;
 ///
 /// assert_eq!(delay!(10 ns), Duration::from_nanos(10));
 /// assert_eq!(delay!(10 ms), delay!(10 msec));
@@ -124,7 +124,7 @@ macro_rules! delay {
 ///
 /// ```
 /// use core::time::Duration;
-/// use reactor_rt::{after, Offset::After};
+/// use reactor_rs::{after, Offset::After};
 ///
 /// assert_eq!(after!(10 ns), After(Duration::from_nanos(10)));
 /// assert_eq!(after!(2 min), After(Duration::from_secs(120)));
@@ -139,7 +139,7 @@ macro_rules! after {
 /// with the syntax of [delay].
 ///
 /// ```no_run
-/// use reactor_rt::{tag, delay};
+/// use reactor_rs::{tag, delay};
 ///
 /// tag!(T0 + 20 ms);
 /// tag!(T0 + 60 ms);
@@ -163,7 +163,7 @@ macro_rules! tag {
 /// syntax of [tag].
 ///
 /// ```no_run
-/// # use reactor_rt::{assert_tag_is, delay, ReactionCtx};
+/// # use reactor_rs::{assert_tag_is, delay, ReactionCtx};
 /// # let ctx : ReactionCtx = unimplemented!();
 /// # struct Foo { i: u32 }
 /// # let foo = Foo { i: 0 };
@@ -242,7 +242,7 @@ impl TimeUnit {
 /// ### Tests
 ///
 /// ```
-/// use reactor_rt::try_parse_duration;
+/// use reactor_rs::try_parse_duration;
 /// use core::time::Duration;
 ///
 /// assert_eq!(try_parse_duration("3 ms"),   Ok(Duration::from_millis(3)));

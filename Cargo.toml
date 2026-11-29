@@ -1,8 +1,11 @@
 [package]
-name = "reactor_rt"
+name = "reactor-rs"
 version = "0.1.0"
 authors = ["Clément Fournier <clement.fournier76@gmail.com>"]
 edition = "2021"
+
+[lib]
+name = "reactor_rs"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

@@ -152,7 +152,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// ### Examples
     ///
     /// ```no_run
-    /// # use reactor_rt::{ReactionCtx, Port};
+    /// # use reactor_rs::{ReactionCtx, Port};
     /// # let ctx: &mut ReactionCtx = panic!();
     /// # let port: &Port<u32> = panic!();
     /// if let Some(value) = ctx.get(port) {
@@ -177,7 +177,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// ### Examples
     ///
     /// ```no_run
-    /// # use reactor_rt::{Port, ReactionCtx};
+    /// # use reactor_rs::{Port, ReactionCtx};
     /// # let ctx: &mut ReactionCtx = panic!();
     /// # let port: &Port<u32> = panic!();
     /// if let Some(value) = ctx.get_ref(port) {
@@ -197,7 +197,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// ### Examples
     ///
     /// ```no_run
-    /// # use reactor_rt::{ReactionCtx, Port};
+    /// # use reactor_rs::{ReactionCtx, Port};
     /// # let ctx: &mut ReactionCtx = panic!();
     /// # let port: &Port<String> = panic!();
     /// let len = ctx.use_ref(port, |str| str.map(String::len).unwrap_or(0));
@@ -205,7 +205,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// let len = ctx.use_ref_opt(port, String::len).unwrap_or(0);
     /// ```
     /// ```no_run
-    /// # use reactor_rt::{ReactionCtx, Port};
+    /// # use reactor_rs::{ReactionCtx, Port};
     /// # let ctx: &mut ReactionCtx = unimplemented!();
     /// # let port: &Port<String> = unimplemented!();
     ///
@@ -288,7 +288,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// same logical time.
     ///
     /// ```no_run
-    /// # use reactor_rt::{ReactionCtx, Port};
+    /// # use reactor_rs::{ReactionCtx, Port};
     /// # let ctx: &mut ReactionCtx = unimplemented!();
     /// # let source: &Port<u32> = unimplemented!();
     /// # let sink: &mut Port<u32> = unimplemented!();
@@ -330,7 +330,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// ### Examples
     ///
     /// ```no_run
-    /// # use reactor_rt::prelude::*;
+    /// # use reactor_rs::prelude::*;
     /// # let ctx: &mut ReactionCtx = panic!();
     /// # let action: &mut LogicalAction<String> = panic!();
     /// ctx.schedule(action, Asap);         // will be executed one microstep from now (+ own delay)
@@ -360,7 +360,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// ### Examples
     ///
     /// ```no_run
-    /// # use reactor_rt::prelude::*;
+    /// # use reactor_rs::prelude::*;
     /// # let ctx: &mut ReactionCtx = panic!();
     /// # let action: &mut LogicalAction<&'static str> = panic!();
     /// // will be executed 2 milliseconds (+ own delay) from now with that value.
@@ -417,7 +417,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// ### Example
     ///
     /// ```no_run
-    /// # use reactor_rt::prelude::*;
+    /// # use reactor_rs::prelude::*;
     /// fn some_reaction(ctx: &mut ReactionCtx, phys_action: &PhysicalActionRef<u32>) {
     ///     let phys_action = phys_action.clone(); // clone to move it into other thread
     ///     ctx.spawn_physical_thread(move |link| {
@@ -488,7 +488,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// at the earliest one microstep after the current tag.
     ///
     /// ```no_run
-    /// # use reactor_rt::prelude::*;
+    /// # use reactor_rs::prelude::*;
     /// # let ctx: &mut ReactionCtx = panic!();
     /// # let action: &mut LogicalAction<&'static str> = panic!();
     /// // trigger shutdown on the next microstep
@@ -782,7 +782,7 @@ pub enum Offset {
     /// You can use the [after!()](crate::after) macro, instead
     /// of using this directly. For instance:
     /// ```
-    /// # use reactor_rt::prelude::*;
+    /// # use reactor_rs::prelude::*;
     /// assert_eq!(after!(15 ms), After(Duration::from_millis(15)));
     /// ```
     After(Duration),
@@ -793,7 +793,7 @@ pub enum Offset {
     /// and even with a zero minimal delay, a delay of one microstep
     /// is applied. This is equivalent to
     /// ```
-    /// # use reactor_rt::prelude::*;
+    /// # use reactor_rs::prelude::*;
     /// assert_eq!(Asap, After(Duration::ZERO));
     /// ```
     Asap,

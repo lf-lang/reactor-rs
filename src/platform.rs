@@ -16,7 +16,7 @@ cfg_if! {
         mod embassy;
         pub use self::embassy::*;
     } else {
-        compile_error!("reactor_rt needs a platform: enable either the `std` or the `embassy` feature");
+        compile_error!("reactor_rs needs a platform: enable either the `std` or the `embassy` feature");
     }
 }
 

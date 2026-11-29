@@ -33,13 +33,13 @@
 
 #![allow(unused, non_snake_case, non_camel_case_types)]
 #[macro_use]
-extern crate reactor_rt;
+extern crate reactor_rs;
 
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 
 use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion};
-use reactor_rt::internals::*;
+use reactor_rs::internals::*;
 
 #[derive(Hash, Eq, PartialEq, Copy, Clone)]
 struct GID_raw {

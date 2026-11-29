@@ -14,8 +14,8 @@ $ cargo bench --features benchmarking -- 'ID.*Struct'
 
 Note that just executing `cargo bench` might show compile errors like the following:
 ```
-33 | use reactor_rt::internals::{new_global_rid, ExecutableReactions, GlobalIdImpl, LevelIx, ReactionLevelInfo};
-   |                 ^^^^^^^^^ could not find `internals` in `reactor_rt`
+33 | use reactor_rs::internals::{new_global_rid, ExecutableReactions, GlobalIdImpl, LevelIx, ReactionLevelInfo};
+   |                 ^^^^^^^^^ could not find `internals` in `reactor_rs`
 ```
 This is why the `--features benchmarking` is for; when it is enabled, an `internals` module gives access to internal implementation details to be able to benchmark them.
 
