@@ -24,15 +24,14 @@
 
 //! Home of the scheduler component.
 
-use crate::platform::Arc;
 use core::sync::atomic::{AtomicBool, Ordering};
-
-#[cfg(feature = "std")]
-use crate::platform::{unbounded, RecvTimeoutError};
 
 use super::assembly_impl::RootAssembler;
 use super::*;
 use crate::assembly::*;
+use crate::platform::Arc;
+#[cfg(feature = "std")]
+use crate::platform::{unbounded, RecvTimeoutError};
 use crate::scheduler::dependencies::DataflowInfo;
 use crate::*;
 

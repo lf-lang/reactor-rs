@@ -21,10 +21,9 @@
  * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-use crate::Instant;
-
 use super::*;
 use crate::assembly::{TriggerId, TriggerLike};
+use crate::Instant;
 
 /// A timer is conceptually a logical action that may re-schedule
 /// itself periodically.

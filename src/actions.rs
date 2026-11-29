@@ -26,14 +26,11 @@ use core::cmp::Reverse;
 use core::marker::PhantomData;
 use core::time::Duration;
 
-use crate::platform::Arc;
-
-use crate::platform::Mutex;
+use vecmap::{Entry, VecMap};
 
 use crate::assembly::{TriggerId, TriggerLike};
+use crate::platform::{Arc, Mutex};
 use crate::*;
-
-use vecmap::{Entry, VecMap};
 
 /// A logical action.
 pub struct LogicalAction<T: Sync>(pub(crate) Action<Logical, T>);

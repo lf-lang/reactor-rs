@@ -25,9 +25,10 @@
 //! This is a formally verified implementation of a sparse map that uses [Vec] underneath.
 //! Entries are retained in sorted order by key to facilitate fast search.
 
-use crate::alloc_prelude::*;
 use core::cmp::Ordering;
 use core::fmt::{Debug, Display, Formatter};
+
+use crate::alloc_prelude::*;
 
 /// A sparse map representation over a totally ordered key type.
 pub struct VecMap<K, V>

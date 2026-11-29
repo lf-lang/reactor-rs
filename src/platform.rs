@@ -25,5 +25,6 @@ cfg_if! {
 // feature swaps in an `Arc` that emulates them (with a critical section).
 #[cfg(not(feature = "portable-atomic"))]
 pub(crate) use alloc::sync::Arc;
+
 #[cfg(feature = "portable-atomic")]
 pub(crate) use portable_atomic_util::Arc;

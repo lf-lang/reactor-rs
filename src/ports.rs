@@ -22,23 +22,22 @@
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-use crate::alloc_prelude::*;
+use alloc::rc::Rc;
 use core::borrow::Borrow;
 #[cfg(not(feature = "no-unsafe"))]
 use core::cell::UnsafeCell;
-use crate::platform::HashMap;
 use core::fmt::Debug;
 #[cfg(feature = "no-unsafe")]
 use core::ops::Deref;
 use core::ops::{DerefMut, Index, IndexMut};
-use alloc::rc::Rc;
-use crate::Instant;
 
 use atomic_refcell::AtomicRefCell;
 use AssemblyErrorImpl::{CannotBind, CyclicDependency};
 
+use crate::alloc_prelude::*;
 use crate::assembly::{AssemblyError, AssemblyErrorImpl, PortId, PortKind, TriggerId, TriggerLike};
-use crate::{EventTag, ReactionTrigger};
+use crate::platform::HashMap;
+use crate::{EventTag, Instant, ReactionTrigger};
 
 /// Represents a port, which carries values of type `T`.
 /// Ports reify the data inputs and outputs of a reactor.

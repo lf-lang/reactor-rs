@@ -22,17 +22,17 @@
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-use crate::alloc_prelude::*;
-use core::any::type_name;
 use alloc::borrow::Cow;
-use crate::platform::HashMap;
+use core::any::type_name;
 use core::fmt::{Display, Formatter, Result};
 use core::ops::Range;
 
-use crate::vecmap::VecMap;
 use index_vec::{Idx, IndexVec};
 
+use crate::alloc_prelude::*;
 use crate::assembly::{ReactorInitializer, TriggerId};
+use crate::platform::HashMap;
+use crate::vecmap::VecMap;
 use crate::{GlobalReactionId, ReactorId};
 
 /// Maps IDs to debug information, stores all the debug info.

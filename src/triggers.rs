@@ -25,12 +25,11 @@
 use core::fmt::{Debug, Formatter};
 use core::hash::Hash;
 use core::ops::Range;
-use crate::Instant;
 
 use index_vec::Idx;
 
 use crate::impl_types::TriggerIdImpl;
-use crate::EventTag;
+use crate::{EventTag, Instant};
 
 /// Common trait for actions, ports, and timer objects handed
 /// to reaction functions. This is meant to be used through the

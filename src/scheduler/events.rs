@@ -1,12 +1,11 @@
 use alloc::borrow::Cow;
 use alloc::collections::VecDeque;
 use core::fmt::{Display, Formatter};
-use crate::Instant;
 
 use super::ReactionPlan;
 use crate::scheduler::dependencies::{DataflowInfo, ExecutableReactions};
 use crate::triggers::TriggerId;
-use crate::*;
+use crate::{Instant, *};
 
 /// The tag of an event.
 ///

@@ -23,12 +23,9 @@
  */
 
 use alloc::borrow::Cow;
-use crate::platform::HashMapEntry as HEntry;
-use crate::platform::HashMap;
 use core::default::Default;
 use core::fmt::{Debug, Display, Formatter};
 use core::ops::Range;
-use crate::platform::Arc;
 
 use index_vec::{Idx, IndexVec};
 use petgraph::graph::{DiGraph, NodeIndex};
@@ -39,6 +36,7 @@ use vecmap::{Entry as VEntry, KeyRef, VecMap};
 use super::ReactionPlan;
 use crate::assembly::*;
 use crate::impl_types::GlobalIdImpl;
+use crate::platform::{Arc, HashMap, HashMapEntry as HEntry};
 use crate::scheduler::dependencies::NodeKind::MultiportUpstream;
 use crate::*;
 

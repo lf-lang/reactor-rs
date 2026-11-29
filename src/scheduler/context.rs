@@ -1,4 +1,3 @@
-use crate::platform::Arc;
 use core::borrow::Borrow;
 use core::hash::{Hash, Hasher};
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -7,10 +6,9 @@ use std::thread::JoinHandle;
 
 use smallvec::SmallVec;
 
-use crate::platform::SendError;
-
 use super::*;
 use crate::assembly::*;
+use crate::platform::{Arc, SendError};
 use crate::scheduler::dependencies::{DataflowInfo, ExecutableReactions, LevelIx};
 use crate::*;
 

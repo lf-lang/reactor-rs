@@ -91,6 +91,7 @@ extern crate static_assertions;
 extern crate cfg_if;
 
 pub use core::time::Duration;
+
 pub use platform::Instant;
 #[cfg(not(feature = "std"))]
 pub use platform::SendError;
@@ -111,7 +112,6 @@ mod alloc_prelude {
 }
 #[allow(unused_imports)]
 pub(crate) use alloc_prelude::*;
-
 pub(crate) use scheduler::debug::*;
 
 pub use self::actions::*;

@@ -6,11 +6,9 @@
 use core::fmt::{Debug, Formatter};
 use core::hash::{Hash, Hasher};
 use core::ops::{Add, Sub};
-use core::sync::atomic::Ordering;
 #[cfg(not(feature = "portable-atomic"))]
 use core::sync::atomic::AtomicUsize;
-#[cfg(feature = "portable-atomic")]
-use portable_atomic::AtomicUsize;
+use core::sync::atomic::Ordering;
 use core::time::Duration;
 
 use atomic_refcell::AtomicRefCell;
@@ -19,10 +17,11 @@ use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
 use embassy_sync::signal::Signal;
 use embassy_time::TICK_HZ;
-
 pub use hashbrown::hash_map::Entry as HashMapEntry;
 #[allow(unused_imports)]
 pub use hashbrown::{HashMap, HashSet};
+#[cfg(feature = "portable-atomic")]
+use portable_atomic::AtomicUsize;
 
 const NANOS_PER_SEC: u128 = 1_000_000_000;
 
@@ -70,13 +69,19 @@ impl Instant {
     /// Returns `Some(t)` where `t` is `self + duration`, or `None` on overflow.
     #[inline]
     pub fn checked_add(&self, duration: Duration) -> Option<Instant> {
-        self.0.as_ticks().checked_add(duration_to_ticks(duration)?).map(|t| Self(embassy_time::Instant::from_ticks(t)))
+        self.0
+            .as_ticks()
+            .checked_add(duration_to_ticks(duration)?)
+            .map(|t| Self(embassy_time::Instant::from_ticks(t)))
     }
 
     /// Returns `Some(t)` where `t` is `self - duration`, or `None` on underflow.
     #[inline]
     pub fn checked_sub(&self, duration: Duration) -> Option<Instant> {
-        self.0.as_ticks().checked_sub(duration_to_ticks(duration)?).map(|t| Self(embassy_time::Instant::from_ticks(t)))
+        self.0
+            .as_ticks()
+            .checked_sub(duration_to_ticks(duration)?)
+            .map(|t| Self(embassy_time::Instant::from_ticks(t)))
     }
 
     /// Wrap an embassy instant.
@@ -119,7 +124,8 @@ impl Sub<Duration> for Instant {
 
     #[inline]
     fn sub(self, rhs: Duration) -> Self::Output {
-        self.checked_sub(rhs).expect("overflow when subtracting duration from instant")
+        self.checked_sub(rhs)
+            .expect("overflow when subtracting duration from instant")
     }
 }
 
@@ -247,7 +253,10 @@ pub(crate) struct Sender<T: 'static, const N: usize>(&'static EventChannel<T, N>
 impl<T, const N: usize> Sender<T, N> {
     /// Push an event without waiting. Fails if the queue is full.
     pub(crate) fn send(&self, t: T) -> Result<(), SendError<T>> {
-        self.0.queue.try_send(t).map_err(|embassy_sync::channel::TrySendError::Full(t)| SendError(t))
+        self.0
+            .queue
+            .try_send(t)
+            .map_err(|embassy_sync::channel::TrySendError::Full(t)| SendError(t))
     }
 }
 
