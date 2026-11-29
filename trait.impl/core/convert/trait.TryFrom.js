@@ -1,5 +1,5 @@
 (function() {
-    const implementors = Object.fromEntries([["reactor_rs",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/convert/trait.TryFrom.html\" title=\"trait core::convert::TryFrom\">TryFrom</a>&lt;&amp;<a class=\"primitive\" href=\"https://doc.rust-lang.org/1.100.1/std/primitive.str.html\">str</a>&gt; for <a class=\"enum\" href=\"reactor_rs/enum.TimeUnit.html\" title=\"enum reactor_rs::TimeUnit\">TimeUnit</a>",0]]]]);
+    const implementors = Object.fromEntries([["reactor_rt",[["impl <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/convert/trait.TryFrom.html\" title=\"trait core::convert::TryFrom\">TryFrom</a>&lt;&amp;<a class=\"primitive\" href=\"https://doc.rust-lang.org/1.100.1/std/primitive.str.html\">str</a>&gt; for <a class=\"enum\" href=\"reactor_rt/enum.TimeUnit.html\" title=\"enum reactor_rt::TimeUnit\">TimeUnit</a>",0]]]]);
     if (window.register_implementors) {
         window.register_implementors(implementors);
     } else {
