@@ -25,6 +25,7 @@
 <a href=#25 id=25 data-nosnippet>25</a>// feature swaps in an `Arc` that emulates them (with a critical section).
 <a href=#26 id=26 data-nosnippet>26</a></span><span class="attr">#[cfg(not(feature = <span class="string">"portable-atomic"</span>))]
 <a href=#27 id=27 data-nosnippet>27</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>alloc::sync::Arc;
-<a href=#28 id=28 data-nosnippet>28</a><span class="attr">#[cfg(feature = <span class="string">"portable-atomic"</span>)]
-<a href=#29 id=29 data-nosnippet>29</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>portable_atomic_util::Arc;
+<a href=#28 id=28 data-nosnippet>28</a>
+<a href=#29 id=29 data-nosnippet>29</a><span class="attr">#[cfg(feature = <span class="string">"portable-atomic"</span>)]
+<a href=#30 id=30 data-nosnippet>30</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">use </span>portable_atomic_util::Arc;
 </code></pre></div></section></main></body></html>
