@@ -1,12 +1,13 @@
 use std::borrow::Borrow;
 use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::SendError;
 use std::sync::Arc;
 use std::thread::JoinHandle;
 
-use crossbeam_channel::reconnectable::{Receiver, SendError, Sender};
 use smallvec::SmallVec;
 
+use super::channel::{Receiver, Sender};
 use super::*;
 use crate::assembly::*;
 use crate::scheduler::dependencies::{DataflowInfo, ExecutableReactions, LevelIx};

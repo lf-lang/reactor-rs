@@ -25,11 +25,11 @@
 //! Home of the scheduler component.
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::RecvTimeoutError;
 use std::sync::Arc;
 
-use crossbeam_channel::reconnectable::*;
-
 use super::assembly_impl::RootAssembler;
+use super::channel::Receiver;
 use super::*;
 use crate::assembly::*;
 use crate::scheduler::dependencies::DataflowInfo;
@@ -260,9 +260,8 @@ impl<'x> SyncScheduler<'x> {
             warn!("'keepalive' runtime parameter has no effect in the Rust target")
         }
 
-        let (_, rx) = unbounded::<PhysicalEvent>();
         Self {
-            rx,
+            rx: Receiver::new(),
 
             event_queue: Default::default(),
             reactors,

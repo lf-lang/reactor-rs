@@ -34,6 +34,7 @@ use self::dependencies::ExecutableReactions;
 use crate::*;
 
 pub(crate) mod assembly_impl;
+mod channel;
 mod context;
 pub(crate) mod debug;
 mod dependencies;

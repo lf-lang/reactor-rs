@@ -1,8 +1,12 @@
 [package]
-name = "reactor_rt"
+name = "lf-reactor-rs"
 version = "0.1.0"
-authors = ["Clément Fournier <clement.fournier76@gmail.com>"]
+authors = ["Adam Bonnet", "Clément Fournier <clement.fournier76@gmail.com>"]
 edition = "2021"
+license = "MIT"
+
+[lib]
+name = "reactor_rt"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -15,8 +19,6 @@ smallvec = { version = "1.10", features = ["const_generics"] }
 petgraph = "0.6"
 array-macro = "2.1"
 atomic_refcell = "0.1"
-crossbeam-utils = "0.8"
-crossbeam-channel = { git = "https://github.com/oowekyala/crossbeam.git", rev = "9eed66904f969156dedad4eef61ce91d23b9cccb" }
 static_assertions = "1.1.0"
 rayon = { version = "1.5", optional = true }
 cfg-if = "1.0.0"
