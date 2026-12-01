@@ -225,6 +225,11 @@ mod test {
 /// reference is unique and protected by a lock. All operations
 /// on the action are
 ///
+/// With the `embassy` backend, the lock is a critical section:
+/// closures passed to [use_ref](crate::ReactionCtx::use_ref) run
+/// with interrupts disabled. Keep them short, or clone the value
+/// out and use it afterwards.
+///
 /// See [crate::ReactionCtx::spawn_physical_thread].
 #[derive(Clone)]
 pub struct PhysicalActionRef<T: Sync>(Arc<Mutex<PhysicalAction<T>>>);

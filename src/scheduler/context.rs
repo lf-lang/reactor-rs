@@ -8,7 +8,7 @@ use smallvec::SmallVec;
 
 use super::*;
 use crate::assembly::*;
-use crate::platform::{Arc, SendError};
+use crate::platform::{Arc, Mutex, SendError};
 use crate::scheduler::dependencies::{DataflowInfo, ExecutableReactions, LevelIx};
 use crate::*;
 
@@ -43,10 +43,10 @@ pub struct ReactionCtx<'a, 'x> {
     // globals, also they might be copied and passed to AsyncCtx
     dataflow: &'x DataflowInfo,
     debug_info: DebugInfoProvider<'a>,
-    /// Whether the scheduler has been shut down.
-    was_terminated_atomic: &'a Arc<AtomicBool>,
+    /// State shared with [AsyncCtx].
+    shared: &'a Arc<SharedState>,
     /// In ReactionCtx, this will only be true if this is the shutdown tag.
-    /// It duplicates [Self::was_terminated_atomic], to avoid an atomic
+    /// It duplicates [SharedState::was_terminated], to avoid an atomic
     /// operation within [Self::is_shutdown].
     was_terminated: bool,
 }
@@ -438,10 +438,10 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     {
         let tx = self.rx.new_sender();
         let initial_time = self.initial_time;
-        let was_terminated = self.was_terminated_atomic.clone();
+        let shared = self.shared.clone();
 
         std::thread::spawn(move || {
-            let mut link = AsyncCtx { tx, initial_time, was_terminated };
+            let mut link = AsyncCtx { tx, initial_time, shared };
             f(&mut link)
         })
     }
@@ -476,7 +476,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
         AsyncCtx {
             tx: self.rx.new_sender(),
             initial_time: self.initial_time,
-            was_terminated: self.was_terminated_atomic.clone(),
+            shared: self.shared.clone(),
         }
     }
 
@@ -554,7 +554,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
         todo: ReactionPlan<'x>,
         dataflow: &'x DataflowInfo,
         debug_info: DebugInfoProvider<'a>,
-        was_terminated_atomic: &'a Arc<AtomicBool>,
+        shared: &'a Arc<SharedState>,
         was_terminated: bool,
     ) -> Self {
         Self {
@@ -565,7 +565,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
             rx,
             initial_time,
             dataflow,
-            was_terminated_atomic,
+            shared,
             debug_info,
             was_terminated,
         }
@@ -585,7 +585,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
             initial_time: self.initial_time,
             dataflow: self.dataflow,
             was_terminated: self.was_terminated,
-            was_terminated_atomic: self.was_terminated_atomic,
+            shared: self.shared,
             debug_info: self.debug_info.clone(),
             current_reaction: self.current_reaction,
         }
@@ -623,6 +623,17 @@ impl RContextForwardableStuff<'_> {
     }
 }
 
+/// State that the scheduler shares with [AsyncCtx].
+pub(super) struct SharedState {
+    /// Whether the app has been terminated. Set by the
+    /// scheduler only.
+    pub(super) was_terminated: AtomicBool,
+    /// The latest tag the scheduler has started to process.
+    /// [AsyncCtx] holds this lock while it picks a tag and
+    /// sends the event, so that its tag is always later.
+    pub(super) latest_tag: Mutex<EventTag>,
+}
+
 /// A type that can affect the logical event queue to implement
 /// asynchronous physical actions. This is a "link" to the event
 /// system, from the outside world.
@@ -633,8 +644,7 @@ impl RContextForwardableStuff<'_> {
 pub struct AsyncCtx {
     tx: EventSender,
     initial_time: Instant,
-    /// Whether the scheduler has been terminated.
-    was_terminated: Arc<AtomicBool>,
+    shared: Arc<SharedState>,
 }
 
 impl AsyncCtx {
@@ -642,19 +652,24 @@ impl AsyncCtx {
     /// that's true, calls to other methods of this type will
     /// fail with [SendError].
     pub fn was_terminated(&self) -> bool {
-        self.was_terminated.load(Ordering::SeqCst)
+        self.shared.was_terminated.load(Ordering::SeqCst)
     }
 
-    /// Send an event to the scheduler.
-    fn send(&self, evt: PhysicalEvent) -> Result<(), SendError<PhysicalEvent>> {
-        // With std, sending fails once the scheduler drops its receiver.
-        // The embassy channel is a static that outlives the scheduler,
-        // so check explicitly.
-        #[cfg(not(feature = "std"))]
-        if self.was_terminated() {
-            return Err(SendError(evt));
-        }
-        self.tx.send(evt)
+    /// Send an event to the scheduler, tagged with the current
+    /// physical time plus the given offset. Returns the tag.
+    fn send_at(&self, offset: Offset, make_event: impl FnOnce(EventTag) -> PhysicalEvent) -> Result<EventTag, SendError<()>> {
+        self.shared
+            .latest_tag
+            .with(|latest| {
+                let physical = EventTag::absolute(self.initial_time, Instant::now() + offset.to_duration());
+                // the clock may not have ticked since the latest tag
+                let tag = physical.max(latest.next_microstep());
+                self.tx.send(make_event(tag)).map(|()| tag).map_err(|e| {
+                    warn!("Event could not be sent! {:?}", e);
+                    SendError(())
+                })
+            })
+            .unwrap_or(Err(SendError(())))
     }
 
     /// Request that the application shutdown, possibly with
@@ -667,15 +682,7 @@ impl AsyncCtx {
     /// or its shutdown might be programmed for a logical
     /// time which precedes the current physical time.
     pub fn request_stop(&mut self, offset: Offset) -> Result<(), SendError<()>> {
-        // physical time must be ahead of logical time so
-        // this event is scheduled for the future
-        let tag = EventTag::absolute(self.initial_time, Instant::now() + offset.to_duration());
-
-        let evt = PhysicalEvent::terminate_at(tag);
-        self.send(evt).map_err(|e| {
-            warn!("Event could not be sent! {:?}", e);
-            SendError(())
-        })
+        self.send_at(offset, PhysicalEvent::terminate_at).map(|_| ())
     }
 
     /// Schedule an action to run after its own implicit time delay
@@ -718,18 +725,19 @@ impl AsyncCtx {
         value: Option<T>,
         offset: Offset,
     ) -> Result<(), SendError<Option<T>>> {
-        // physical time must be ahead of logical time so
-        // this event is scheduled for the future
         action
             .use_mut_p(value, |action, value| {
-                let tag = EventTag::absolute(self.initial_time, Instant::now() + offset.to_duration());
-                action.0.schedule_future_value(tag, value);
-
-                let evt = PhysicalEvent::trigger(tag, action.get_id());
-                self.send(evt).map_err(|e| {
-                    warn!("Event could not be sent! {:?}", e);
-                    SendError(action.0.forget_value(&tag))
-                })
+                let id = action.get_id();
+                // Send first, so that if this fails, a value that was already
+                // scheduled for the same tag is kept. The scheduler can't look
+                // for the value before it is stored, as we're holding the lock.
+                match self.send_at(offset, |tag| PhysicalEvent::trigger(tag, id)) {
+                    Ok(tag) => {
+                        action.0.schedule_future_value(tag, value);
+                        Ok(())
+                    }
+                    Err(SendError(())) => Err(SendError(value)),
+                }
             })
             .unwrap_or_else(|value| Err(SendError(value)))
     }
@@ -754,7 +762,9 @@ impl<T: Sync> SchedulableAsAction<T> for LogicalAction<T> {
 impl<T: Sync> SchedulableAsAction<T> for PhysicalActionRef<T> {
     fn schedule_with_v(&mut self, ctx: &mut ReactionCtx, value: Option<T>, offset: Offset) {
         self.use_mut_p(value, |action, value| {
-            let tag = EventTag::absolute(ctx.initial_time, Instant::now() + offset.to_duration());
+            let physical = EventTag::absolute(ctx.initial_time, Instant::now() + offset.to_duration());
+            // the clock may not have ticked since the current tag
+            let tag = physical.max(ctx.tag.next_microstep());
             action.0.schedule_future_value(tag, value);
             let downstream = ctx.dataflow.reactions_triggered_by(&action.get_id());
             ctx.enqueue_later(downstream, tag);

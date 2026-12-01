@@ -3,17 +3,18 @@
 //! The user's binary must provide a global allocator and an
 //! embassy time driver (usually through their HAL crate).
 
+use core::cell::RefCell;
 use core::fmt::{Debug, Formatter};
 use core::hash::{Hash, Hasher};
 use core::ops::{Add, Sub};
 #[cfg(not(feature = "portable-atomic"))]
 use core::sync::atomic::AtomicUsize;
-use core::sync::atomic::Ordering;
+use core::sync::atomic::{AtomicBool, Ordering};
 use core::time::Duration;
 
-use atomic_refcell::AtomicRefCell;
 use embassy_futures::select::{select, Either};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
+use embassy_sync::blocking_mutex::CriticalSectionMutex;
 use embassy_sync::channel::Channel;
 use embassy_sync::signal::Signal;
 use embassy_time::TICK_HZ;
@@ -22,6 +23,8 @@ pub use hashbrown::hash_map::Entry as HashMapEntry;
 pub use hashbrown::{HashMap, HashSet};
 #[cfg(feature = "portable-atomic")]
 use portable_atomic::AtomicUsize;
+
+use super::Arc;
 
 const NANOS_PER_SEC: u128 = 1_000_000_000;
 
@@ -148,22 +151,24 @@ impl Debug for Instant {
 /// A lock around a value, used to share physical actions
 /// between the scheduler and embassy tasks or interrupts.
 ///
-/// This never blocks: on a single core, a lock that is
-/// already taken means we interrupted its holder, and
-/// waiting would deadlock. In that case [Self::with] fails.
-pub(crate) struct Mutex<T>(AtomicRefCell<T>);
+/// The value is only accessed in a critical section, so its
+/// holder can't be interrupted, and other cores wait for it.
+pub(crate) struct Mutex<T>(CriticalSectionMutex<RefCell<T>>);
 
 impl<T> Mutex<T> {
     pub(crate) fn new(t: T) -> Self {
-        Self(AtomicRefCell::new(t))
+        // we use CriticalSectionMutex to make the caller wait instead of failing
+        Self(CriticalSectionMutex::new(RefCell::new(t)))
     }
 
-    /// Run `f` with the locked value. Fails if the value is
-    /// currently in use elsewhere.
+    /// Run `f` with the locked value, in a critical section.
+    /// Fails only if called from within `f`, on the same lock.
     #[inline]
     pub(crate) fn with<O>(&self, f: impl FnOnce(&mut T) -> O) -> Result<O, ()> {
-        let mut guard = self.0.try_borrow_mut().map_err(|_| ())?;
-        Ok(f(&mut guard))
+        self.0.lock(|cell| {
+            let mut guard = cell.try_borrow_mut().map_err(|_| ())?;
+            Ok(f(&mut guard))
+        })
     }
 }
 
@@ -180,42 +185,37 @@ impl<T> Debug for SendError<T> {
 }
 
 /// A fixed-capacity queue of events that interrupt handlers and
-/// embassy tasks can push into. It must be stored in a `static`.
+/// embassy tasks can push into. Each scheduler has its own.
 ///
 /// It keeps track of how many [Sender]s are alive, so that the
 /// scheduler can tell when no more events can arrive (like a
 /// disconnected channel with `std`).
-pub(crate) struct EventChannel<T, const N: usize> {
+struct EventChannel<T, const N: usize> {
     queue: Channel<CriticalSectionRawMutex, T, N>,
     senders: AtomicUsize,
     /// Signalled when the last sender is dropped.
     disconnected: Signal<CriticalSectionRawMutex, ()>,
-}
-
-impl<T, const N: usize> EventChannel<T, N> {
-    pub(crate) const fn new() -> Self {
-        Self {
-            queue: Channel::new(),
-            senders: AtomicUsize::new(0),
-            disconnected: Signal::new(),
-        }
-    }
+    /// Set when the receiver is dropped.
+    closed: AtomicBool,
 }
 
 /// The scheduler's end of an [EventChannel].
-pub(crate) struct Receiver<T: 'static, const N: usize>(&'static EventChannel<T, N>);
+pub(crate) struct Receiver<T, const N: usize>(Arc<EventChannel<T, N>>);
 
 impl<T, const N: usize> Receiver<T, N> {
-    /// Connect to the channel. Any events left over from an
-    /// earlier run are dropped.
-    pub(crate) fn new(channel: &'static EventChannel<T, N>) -> Self {
-        channel.queue.clear();
-        Self(channel)
+    /// Create a new channel.
+    pub(crate) fn new() -> Self {
+        Self(Arc::new(EventChannel {
+            queue: Channel::new(),
+            senders: AtomicUsize::new(0),
+            disconnected: Signal::new(),
+            closed: AtomicBool::new(false),
+        }))
     }
 
     pub(crate) fn new_sender(&self) -> Sender<T, N> {
         self.0.senders.fetch_add(1, Ordering::SeqCst);
-        Sender(self.0)
+        Sender(self.0.clone())
     }
 
     /// Take all events that are ready, without waiting.
@@ -231,7 +231,8 @@ impl<T, const N: usize> Receiver<T, N> {
                 return Some(t);
             }
             if self.0.senders.load(Ordering::SeqCst) == 0 {
-                return None;
+                // an event may have been sent since the check above
+                return self.0.queue.try_receive().ok();
             }
             self.0.disconnected.reset();
             // a sender may have been dropped between the check above and the reset
@@ -246,13 +247,23 @@ impl<T, const N: usize> Receiver<T, N> {
     }
 }
 
+impl<T, const N: usize> Drop for Receiver<T, N> {
+    fn drop(&mut self) {
+        self.0.closed.store(true, Ordering::SeqCst);
+    }
+}
+
 /// A handle that can push events into an [EventChannel].
 /// It is cheap to clone, and can be used from interrupts.
-pub(crate) struct Sender<T: 'static, const N: usize>(&'static EventChannel<T, N>);
+pub(crate) struct Sender<T, const N: usize>(Arc<EventChannel<T, N>>);
 
 impl<T, const N: usize> Sender<T, N> {
-    /// Push an event without waiting. Fails if the queue is full.
+    /// Push an event without waiting. Fails if the queue is
+    /// full, or if the receiver was dropped.
     pub(crate) fn send(&self, t: T) -> Result<(), SendError<T>> {
+        if self.0.closed.load(Ordering::SeqCst) {
+            return Err(SendError(t));
+        }
         self.0
             .queue
             .try_send(t)
@@ -263,7 +274,7 @@ impl<T, const N: usize> Sender<T, N> {
 impl<T, const N: usize> Clone for Sender<T, N> {
     fn clone(&self) -> Self {
         self.0.senders.fetch_add(1, Ordering::SeqCst);
-        Self(self.0)
+        Self(self.0.clone())
     }
 }
 

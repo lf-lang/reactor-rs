@@ -199,11 +199,6 @@ cfg_if! {
         /// When the queue is full, sending more fails.
         pub(super) const EVENT_QUEUE_CAPACITY: usize = 16;
 
-        /// There is no OS to allocate channels, and interrupts need
-        /// to reach the queue, so it's a static.
-        pub(super) static EVENTS: crate::platform::EventChannel<PhysicalEvent, EVENT_QUEUE_CAPACITY> =
-            crate::platform::EventChannel::new();
-
         pub(super) type EventReceiver = crate::platform::Receiver<PhysicalEvent, EVENT_QUEUE_CAPACITY>;
         pub(super) type EventSender = crate::platform::Sender<PhysicalEvent, EVENT_QUEUE_CAPACITY>;
     }

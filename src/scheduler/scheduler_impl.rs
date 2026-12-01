@@ -29,9 +29,9 @@ use core::sync::atomic::{AtomicBool, Ordering};
 use super::assembly_impl::RootAssembler;
 use super::*;
 use crate::assembly::*;
-use crate::platform::Arc;
 #[cfg(feature = "std")]
 use crate::platform::{unbounded, RecvTimeoutError};
+use crate::platform::{Arc, Mutex};
 use crate::scheduler::dependencies::DataflowInfo;
 use crate::*;
 
@@ -111,8 +111,8 @@ macro_rules! event_loop {
                     Err(async_event) => {
                         let async_event = async_event.make_executable($s.dataflow);
                         // an asynchronous event woke our sleep
-                        if async_event.tag < evt.tag {
-                            // reinsert both events to order them and try again.
+                        if async_event.tag <= evt.tag {
+                            // reinsert both events to order (or merge) them and try again.
                             push_event!($s, evt);
                             push_event!($s, async_event);
                             continue;
@@ -123,6 +123,14 @@ macro_rules! event_loop {
                     }
                 };
                 // at this point we're at the correct time
+
+                if let Err(async_event) = $s.commit_tag(evt.tag) {
+                    // it may be earlier, so reinsert both events and try again.
+                    let async_event = async_event.make_executable($s.dataflow);
+                    push_event!($s, evt);
+                    push_event!($s, async_event);
+                    continue;
+                }
 
                 if evt.terminate || $s.shutdown_time == Some(evt.tag) {
                     return $s.shutdown(evt.tag, evt.reactions);
@@ -141,7 +149,11 @@ macro_rules! event_loop {
             }
         } // end loop
 
-        let shutdown_tag = $s.shutdown_time.unwrap_or_else(|| EventTag::now($s.initial_time));
+        let shutdown_tag = $s.shutdown_time.unwrap_or_else(|| {
+            let now = EventTag::now($s.initial_time);
+            // the clock may not have ticked since the latest tag
+            $s.latest_processed_tag.map_or(now, |latest| now.max(latest.next_microstep()))
+        });
         $s.shutdown(shutdown_tag, None);
 
         // self destructor is called here
@@ -185,10 +197,8 @@ pub struct SyncScheduler<'x> {
     /// initialization if a timeout was specified.
     shutdown_time: Option<EventTag>,
 
-    /// Whether the app has been terminated. Only used for
-    /// communication with asynchronous threads. Set by the
-    /// scheduler only.
-    was_terminated: Arc<AtomicBool>,
+    /// State used for communication with asynchronous threads.
+    shared: Arc<SharedState>,
 
     /// Debug information.
     id_registry: DebugInfoRegistry,
@@ -319,7 +329,7 @@ impl<'x> SyncScheduler<'x> {
         #[cfg(feature = "std")]
         let (_, rx) = unbounded::<PhysicalEvent>();
         #[cfg(not(feature = "std"))]
-        let rx = EventReceiver::new(&EVENTS);
+        let rx = EventReceiver::new();
         Self {
             rx,
 
@@ -335,7 +345,10 @@ impl<'x> SyncScheduler<'x> {
             }),
             dataflow: dependency_info,
             id_registry,
-            was_terminated: Default::default(),
+            shared: Arc::new(SharedState {
+                was_terminated: AtomicBool::new(false),
+                latest_tag: Mutex::new(EventTag::ORIGIN),
+            }),
         }
     }
 
@@ -359,8 +372,24 @@ impl<'x> SyncScheduler<'x> {
         self.process_tag(true, shutdown_tag, reactions);
 
         // notify concurrent threads.
-        self.was_terminated.store(true, Ordering::SeqCst);
+        self.shared.was_terminated.store(true, Ordering::SeqCst);
         info!("Scheduler has been shut down")
+    }
+
+    /// Start the given tag: from now on, asynchronous events only
+    /// get later tags. Fails if an asynchronous event arrived in
+    /// the meantime, as it may have an earlier tag.
+    fn commit_tag(&self, tag: EventTag) -> Result<(), PhysicalEvent> {
+        self.shared
+            .latest_tag
+            .with(|latest| match self.rx.try_iter().next() {
+                Some(async_event) => Err(async_event),
+                None => {
+                    *latest = tag;
+                    Ok(())
+                }
+            })
+            .unwrap()
     }
 
     /// Returns whether the given event should be ignored and
@@ -504,7 +533,7 @@ impl<'x> SyncScheduler<'x> {
         todo: ReactionPlan<'x>,
         rx: &'a EventReceiver,
         debug_info: DebugInfoProvider<'a>,
-        was_terminated_atomic: &'a Arc<AtomicBool>,
+        shared: &'a Arc<SharedState>,
         was_terminated: bool,
     ) -> ReactionCtx<'a, 'x> {
         ReactionCtx::new(
@@ -514,7 +543,7 @@ impl<'x> SyncScheduler<'x> {
             todo,
             self.dataflow,
             debug_info,
-            was_terminated_atomic,
+            shared,
             was_terminated,
         )
     }
@@ -539,7 +568,7 @@ impl<'x> SyncScheduler<'x> {
             return;
         }
 
-        let mut ctx = self.new_reaction_ctx(tag, None, &self.rx, debug_info!(self), &self.was_terminated, is_shutdown);
+        let mut ctx = self.new_reaction_ctx(tag, None, &self.rx, debug_info!(self), &self.shared, is_shutdown);
 
         while let Some((level_no, batch)) = next_level {
             let level_no = level_no.cloned();
