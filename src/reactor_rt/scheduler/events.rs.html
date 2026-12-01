@@ -199,55 +199,50 @@
 <a href=#199 id=199 data-nosnippet>199</a>        /// When the queue is full, sending more fails.
 <a href=#200 id=200 data-nosnippet>200</a>        </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">const </span>EVENT_QUEUE_CAPACITY: usize = <span class="number">16</span>;
 <a href=#201 id=201 data-nosnippet>201</a>
-<a href=#202 id=202 data-nosnippet>202</a>        <span class="doccomment">/// There is no OS to allocate channels, and interrupts need
-<a href=#203 id=203 data-nosnippet>203</a>        /// to reach the queue, so it's a static.
-<a href=#204 id=204 data-nosnippet>204</a>        </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">static </span>EVENTS: <span class="kw">crate</span>::platform::EventChannel&lt;PhysicalEvent, EVENT_QUEUE_CAPACITY&gt; =
-<a href=#205 id=205 data-nosnippet>205</a>            <span class="kw">crate</span>::platform::EventChannel::new();
+<a href=#202 id=202 data-nosnippet>202</a>        <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">type </span>EventReceiver = <span class="kw">crate</span>::platform::Receiver&lt;PhysicalEvent, EVENT_QUEUE_CAPACITY&gt;;
+<a href=#203 id=203 data-nosnippet>203</a>        <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">type </span>EventSender = <span class="kw">crate</span>::platform::Sender&lt;PhysicalEvent, EVENT_QUEUE_CAPACITY&gt;;
+<a href=#204 id=204 data-nosnippet>204</a>    }
+<a href=#205 id=205 data-nosnippet>205</a>}
 <a href=#206 id=206 data-nosnippet>206</a>
-<a href=#207 id=207 data-nosnippet>207</a>        <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">type </span>EventReceiver = <span class="kw">crate</span>::platform::Receiver&lt;PhysicalEvent, EVENT_QUEUE_CAPACITY&gt;;
-<a href=#208 id=208 data-nosnippet>208</a>        <span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">type </span>EventSender = <span class="kw">crate</span>::platform::Sender&lt;PhysicalEvent, EVENT_QUEUE_CAPACITY&gt;;
-<a href=#209 id=209 data-nosnippet>209</a>    }
-<a href=#210 id=210 data-nosnippet>210</a>}
-<a href=#211 id=211 data-nosnippet>211</a>
-<a href=#212 id=212 data-nosnippet>212</a><span class="doccomment">/// A queue of pending [Event]s. Events are ordered by tag,
-<a href=#213 id=213 data-nosnippet>213</a>/// so this is not a FIFO queue.
-<a href=#214 id=214 data-nosnippet>214</a></span><span class="attr">#[derive(Default)]
-<a href=#215 id=215 data-nosnippet>215</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">struct </span>EventQueue&lt;<span class="lifetime">'x</span>&gt; {
-<a href=#216 id=216 data-nosnippet>216</a>    <span class="doccomment">/// This list is sorted by the tag of each event (in ascending order).
-<a href=#217 id=217 data-nosnippet>217</a>    ///
-<a href=#218 id=218 data-nosnippet>218</a>    /// But insertion is at worse O(n)... And it's easy to build
-<a href=#219 id=219 data-nosnippet>219</a>    /// a pathological program where this worse case is always hit.
-<a href=#220 id=220 data-nosnippet>220</a>    /// Theoretically using a tree/ heap would be useful here.
-<a href=#221 id=221 data-nosnippet>221</a>    ///        .
-<a href=#222 id=222 data-nosnippet>222</a>    ///       ..
-<a href=#223 id=223 data-nosnippet>223</a>    ///      ...
-<a href=#224 id=224 data-nosnippet>224</a>    ///     ....
-<a href=#225 id=225 data-nosnippet>225</a>    </span>value_list: VecDeque&lt;Event&lt;<span class="lifetime">'x</span>&gt;&gt;,
-<a href=#226 id=226 data-nosnippet>226</a>}
-<a href=#227 id=227 data-nosnippet>227</a>
-<a href=#228 id=228 data-nosnippet>228</a><span class="kw">impl</span>&lt;<span class="lifetime">'x</span>&gt; EventQueue&lt;<span class="lifetime">'x</span>&gt; {
-<a href=#229 id=229 data-nosnippet>229</a>    <span class="doccomment">/// Removes and returns the earliest tag
-<a href=#230 id=230 data-nosnippet>230</a>    </span><span class="kw">pub fn </span>take_earliest(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;Event&lt;<span class="lifetime">'x</span>&gt;&gt; {
-<a href=#231 id=231 data-nosnippet>231</a>        <span class="self">self</span>.value_list.pop_front()
-<a href=#232 id=232 data-nosnippet>232</a>    }
-<a href=#233 id=233 data-nosnippet>233</a>
-<a href=#234 id=234 data-nosnippet>234</a>    <span class="comment">// todo perf: we could make a more optimal function to push a
-<a href=#235 id=235 data-nosnippet>235</a>    //  lot of events at once. Consider the following algorithm:
-<a href=#236 id=236 data-nosnippet>236</a>    //  - start with a sorted `self.value_list` and a (non-sorted) `new_evts: Vec&lt;Event&gt;`
-<a href=#237 id=237 data-nosnippet>237</a>    //  - sort the new events in place (in a Cow maybe). They'll
-<a href=#238 id=238 data-nosnippet>238</a>    //  probably come in already sorted but we can't assume this.
-<a href=#239 id=239 data-nosnippet>239</a>    //  Use an algorithm that best-cases for sorted data. (eg https://crates.io/crates/dmsort)
-<a href=#240 id=240 data-nosnippet>240</a>    //  - take the earliest new event and binary search to insert it.
-<a href=#241 id=241 data-nosnippet>241</a>    //  - then do the same thing but only on the remaining (to the right)
-<a href=#242 id=242 data-nosnippet>242</a>    //  portion of `self.value_list`. Basically the routine of an insertion
-<a href=#243 id=243 data-nosnippet>243</a>    //  sort.
-<a href=#244 id=244 data-nosnippet>244</a>
-<a href=#245 id=245 data-nosnippet>245</a>    </span><span class="doccomment">/// Push an event into the heap.
-<a href=#246 id=246 data-nosnippet>246</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>push(<span class="kw-2">&amp;mut </span><span class="self">self</span>, evt: Event&lt;<span class="lifetime">'x</span>&gt;) {
-<a href=#247 id=247 data-nosnippet>247</a>        <span class="kw">match </span><span class="self">self</span>.value_list.binary_search_by_key(<span class="kw-2">&amp;</span>evt.tag, |e| e.tag) {
-<a href=#248 id=248 data-nosnippet>248</a>            <span class="prelude-val">Ok</span>(idx) =&gt; <span class="self">self</span>.value_list[idx].absorb(evt),
-<a href=#249 id=249 data-nosnippet>249</a>            <span class="prelude-val">Err</span>(idx) =&gt; <span class="self">self</span>.value_list.insert(idx, evt),
-<a href=#250 id=250 data-nosnippet>250</a>        }
-<a href=#251 id=251 data-nosnippet>251</a>    }
-<a href=#252 id=252 data-nosnippet>252</a>}
+<a href=#207 id=207 data-nosnippet>207</a><span class="doccomment">/// A queue of pending [Event]s. Events are ordered by tag,
+<a href=#208 id=208 data-nosnippet>208</a>/// so this is not a FIFO queue.
+<a href=#209 id=209 data-nosnippet>209</a></span><span class="attr">#[derive(Default)]
+<a href=#210 id=210 data-nosnippet>210</a></span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">struct </span>EventQueue&lt;<span class="lifetime">'x</span>&gt; {
+<a href=#211 id=211 data-nosnippet>211</a>    <span class="doccomment">/// This list is sorted by the tag of each event (in ascending order).
+<a href=#212 id=212 data-nosnippet>212</a>    ///
+<a href=#213 id=213 data-nosnippet>213</a>    /// But insertion is at worse O(n)... And it's easy to build
+<a href=#214 id=214 data-nosnippet>214</a>    /// a pathological program where this worse case is always hit.
+<a href=#215 id=215 data-nosnippet>215</a>    /// Theoretically using a tree/ heap would be useful here.
+<a href=#216 id=216 data-nosnippet>216</a>    ///        .
+<a href=#217 id=217 data-nosnippet>217</a>    ///       ..
+<a href=#218 id=218 data-nosnippet>218</a>    ///      ...
+<a href=#219 id=219 data-nosnippet>219</a>    ///     ....
+<a href=#220 id=220 data-nosnippet>220</a>    </span>value_list: VecDeque&lt;Event&lt;<span class="lifetime">'x</span>&gt;&gt;,
+<a href=#221 id=221 data-nosnippet>221</a>}
+<a href=#222 id=222 data-nosnippet>222</a>
+<a href=#223 id=223 data-nosnippet>223</a><span class="kw">impl</span>&lt;<span class="lifetime">'x</span>&gt; EventQueue&lt;<span class="lifetime">'x</span>&gt; {
+<a href=#224 id=224 data-nosnippet>224</a>    <span class="doccomment">/// Removes and returns the earliest tag
+<a href=#225 id=225 data-nosnippet>225</a>    </span><span class="kw">pub fn </span>take_earliest(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;Event&lt;<span class="lifetime">'x</span>&gt;&gt; {
+<a href=#226 id=226 data-nosnippet>226</a>        <span class="self">self</span>.value_list.pop_front()
+<a href=#227 id=227 data-nosnippet>227</a>    }
+<a href=#228 id=228 data-nosnippet>228</a>
+<a href=#229 id=229 data-nosnippet>229</a>    <span class="comment">// todo perf: we could make a more optimal function to push a
+<a href=#230 id=230 data-nosnippet>230</a>    //  lot of events at once. Consider the following algorithm:
+<a href=#231 id=231 data-nosnippet>231</a>    //  - start with a sorted `self.value_list` and a (non-sorted) `new_evts: Vec&lt;Event&gt;`
+<a href=#232 id=232 data-nosnippet>232</a>    //  - sort the new events in place (in a Cow maybe). They'll
+<a href=#233 id=233 data-nosnippet>233</a>    //  probably come in already sorted but we can't assume this.
+<a href=#234 id=234 data-nosnippet>234</a>    //  Use an algorithm that best-cases for sorted data. (eg https://crates.io/crates/dmsort)
+<a href=#235 id=235 data-nosnippet>235</a>    //  - take the earliest new event and binary search to insert it.
+<a href=#236 id=236 data-nosnippet>236</a>    //  - then do the same thing but only on the remaining (to the right)
+<a href=#237 id=237 data-nosnippet>237</a>    //  portion of `self.value_list`. Basically the routine of an insertion
+<a href=#238 id=238 data-nosnippet>238</a>    //  sort.
+<a href=#239 id=239 data-nosnippet>239</a>
+<a href=#240 id=240 data-nosnippet>240</a>    </span><span class="doccomment">/// Push an event into the heap.
+<a href=#241 id=241 data-nosnippet>241</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>push(<span class="kw-2">&amp;mut </span><span class="self">self</span>, evt: Event&lt;<span class="lifetime">'x</span>&gt;) {
+<a href=#242 id=242 data-nosnippet>242</a>        <span class="kw">match </span><span class="self">self</span>.value_list.binary_search_by_key(<span class="kw-2">&amp;</span>evt.tag, |e| e.tag) {
+<a href=#243 id=243 data-nosnippet>243</a>            <span class="prelude-val">Ok</span>(idx) =&gt; <span class="self">self</span>.value_list[idx].absorb(evt),
+<a href=#244 id=244 data-nosnippet>244</a>            <span class="prelude-val">Err</span>(idx) =&gt; <span class="self">self</span>.value_list.insert(idx, evt),
+<a href=#245 id=245 data-nosnippet>245</a>        }
+<a href=#246 id=246 data-nosnippet>246</a>    }
+<a href=#247 id=247 data-nosnippet>247</a>}
 </code></pre></div></section></main></body></html>
