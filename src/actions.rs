@@ -45,7 +45,6 @@ pub struct LogicalAction<T: Sync>(pub(crate) Action<Logical, T>);
     not(feature = "std"),
     doc = "See [ReactionCtx::new_async_ctx](crate::ReactionCtx::new_async_ctx)."
 )]
-
 pub struct PhysicalAction<T: Sync>(pub(crate) Action<Physical, T>);
 
 pub(crate) struct Logical;
