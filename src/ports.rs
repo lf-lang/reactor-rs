@@ -216,12 +216,13 @@ impl<T: Sync> Port<T> {
             .downstreams
             .borrow_mut()
             .insert(downstream.id, Rc::clone(&downstream.upstream_binding));
-
-        let new_binding = Rc::clone(my_class);
+        // `&*` is needed for clippy to be happy with the refrence while also
+        // working within the no-unsafe feature
+        let new_binding = Rc::clone(&*my_class);
 
         mut_downstream_cell.check_cycle(&self.id, &downstream.id)?;
 
-        mut_downstream_cell.set_upstream(my_class);
+        mut_downstream_cell.set_upstream(&*my_class);
         *mut_downstream_cell.deref_mut() = new_binding;
         Ok(())
     }

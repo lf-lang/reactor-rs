@@ -449,7 +449,7 @@ impl<'a, 'x> ReactionCtx<'a, 'x> {
     /// Create an [AsyncCtx] that embassy tasks or interrupt handlers
     /// can use to push asynchronous events to the reaction queue.
     /// This is only useful with [physical actions](crate::PhysicalAction).
-    /// It replaces [Self::spawn_physical_thread] when there are no threads.
+    /// It replaces `Self::spawn_physical_thread` when there are no threads.
     ///
     /// The context is `Send + 'static`, so it can be passed to a task
     /// spawned with an embassy `SendSpawner`, or stored in a `static`.
@@ -638,7 +638,14 @@ pub(super) struct SharedState {
 /// asynchronous physical actions. This is a "link" to the event
 /// system, from the outside world.
 ///
-/// See [ReactionCtx::spawn_physical_thread].
+#[cfg_attr(
+    feature = "std",
+    doc = "See [ReactionCtx::spawn_physical_thread](crate::ReactionCtx::spawn_physical_thread)."
+)]
+#[cfg_attr(
+    not(feature = "std"),
+    doc = "See [ReactionCtx::new_async_ctx](crate::ReactionCtx::new_async_ctx)."
+)]
 ///
 #[derive(Clone)]
 pub struct AsyncCtx {

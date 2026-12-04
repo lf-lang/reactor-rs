@@ -32,7 +32,7 @@
 //!
 //! Crate-level features include:
 //! - `std`: run on an operating system. Physical actions are fed
-//!   by OS threads ([ReactionCtx::spawn_physical_thread]), and the
+//!   by OS threads (`ReactionCtx::spawn_physical_thread`), and the
 //!   program is started with `SyncScheduler::run_main`. This is a
 //!   default feature.
 //! - `embassy`: run on a microcontroller without std (`no_std` + `alloc`),

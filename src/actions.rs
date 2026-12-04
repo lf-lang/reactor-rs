@@ -37,7 +37,15 @@ pub struct LogicalAction<T: Sync>(pub(crate) Action<Logical, T>);
 
 /// A physical action. Physical actions may only be used with
 /// the API of [AsyncCtx](crate::AsyncCtx).
-/// See [ReactionCtx::spawn_physical_thread](crate::ReactionCtx::spawn_physical_thread).
+#[cfg_attr(
+    feature = "std",
+    doc = "See [ReactionCtx::spawn_physical_thread](crate::ReactionCtx::spawn_physical_thread)."
+)]
+#[cfg_attr(
+    not(feature = "std"),
+    doc = "See [ReactionCtx::new_async_ctx](crate::ReactionCtx::new_async_ctx)."
+)]
+
 pub struct PhysicalAction<T: Sync>(pub(crate) Action<Physical, T>);
 
 pub(crate) struct Logical;
@@ -230,7 +238,14 @@ mod test {
 /// with interrupts disabled. Keep them short, or clone the value
 /// out and use it afterwards.
 ///
-/// See [crate::ReactionCtx::spawn_physical_thread].
+#[cfg_attr(
+    feature = "std",
+    doc = "See [ReactionCtx::spawn_physical_thread](crate::ReactionCtx::spawn_physical_thread)."
+)]
+#[cfg_attr(
+    not(feature = "std"),
+    doc = "See [ReactionCtx::new_async_ctx](crate::ReactionCtx::new_async_ctx)."
+)]
 #[derive(Clone)]
 pub struct PhysicalActionRef<T: Sync>(Arc<Mutex<PhysicalAction<T>>>);
 

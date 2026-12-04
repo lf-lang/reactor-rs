@@ -26,6 +26,8 @@ jobs:
       run: cargo test --all-features
     - name: Run benchmark tests
       run: cargo test --benches --all-features
+    - name: Embassy tests
+      run: cargo test --no-default-features --features embassy
     # documentation
     - name: Build documentation
       run: cargo doc --frozen --no-deps
@@ -62,7 +64,7 @@ jobs:
       uses: actions-rs/cargo@v1
       with:
         command: fmt
-        args: --all -- --check
+        args: +nightly --all -- --check
 
     - name: Run cargo clippy
       uses: actions-rs/cargo@v1

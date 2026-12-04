@@ -76,7 +76,7 @@ pub fn r(u: u32) -> GlobalReactionId {
 struct TestCase(&'static str, HashMap<LevelIx, HashSet<GlobalReactionId>>);
 
 impl TestCase {
-    fn get_exec(&self) -> ExecutableReactions {
+    fn get_exec(&self) -> ExecutableReactions<'_> {
         let mut result = ExecutableReactions::new();
         for (level, hset) in &self.1 {
             for r in hset {
