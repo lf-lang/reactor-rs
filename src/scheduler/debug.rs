@@ -22,16 +22,17 @@
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+use alloc::borrow::Cow;
 use core::any::type_name;
-use std::borrow::Cow;
-use std::collections::HashMap;
-use std::fmt::{Display, Formatter, Result};
-use std::ops::Range;
+use core::fmt::{Display, Formatter, Result};
+use core::ops::Range;
 
-use crate::vecmap::VecMap;
 use index_vec::{Idx, IndexVec};
 
+use crate::alloc_prelude::*;
 use crate::assembly::{ReactorInitializer, TriggerId};
+use crate::platform::HashMap;
+use crate::vecmap::VecMap;
 use crate::{GlobalReactionId, ReactorId};
 
 /// Maps IDs to debug information, stores all the debug info.
@@ -106,7 +107,7 @@ impl DebugInfoRegistry {
             /// even if the label is present.
             always_display_idx: bool,
         }
-        use std::fmt::*;
+        use core::fmt::*;
         impl Display for PathFmt<'_> {
             #[inline]
             fn fmt(&self, f: &mut Formatter<'_>) -> Result {

@@ -2,6 +2,7 @@
 
 use AssemblyErrorImpl::*;
 
+use crate::alloc_prelude::*;
 pub use crate::ids::GlobalReactionId;
 // this is where most of the stuff is implemented
 pub use crate::scheduler::assembly_impl::*;

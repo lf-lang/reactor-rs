@@ -22,22 +22,22 @@
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-use std::borrow::Borrow;
+use alloc::rc::Rc;
+use core::borrow::Borrow;
 #[cfg(not(feature = "no-unsafe"))]
-use std::cell::UnsafeCell;
-use std::collections::HashMap;
-use std::fmt::Debug;
+use core::cell::UnsafeCell;
+use core::fmt::Debug;
 #[cfg(feature = "no-unsafe")]
-use std::ops::Deref;
-use std::ops::{DerefMut, Index, IndexMut};
-use std::rc::Rc;
-use std::time::Instant;
+use core::ops::Deref;
+use core::ops::{DerefMut, Index, IndexMut};
 
 use atomic_refcell::AtomicRefCell;
 use AssemblyErrorImpl::{CannotBind, CyclicDependency};
 
+use crate::alloc_prelude::*;
 use crate::assembly::{AssemblyError, AssemblyErrorImpl, PortId, PortKind, TriggerId, TriggerLike};
-use crate::{EventTag, ReactionTrigger};
+use crate::platform::HashMap;
+use crate::{EventTag, Instant, ReactionTrigger};
 
 /// Represents a port, which carries values of type `T`.
 /// Ports reify the data inputs and outputs of a reactor.
@@ -216,12 +216,13 @@ impl<T: Sync> Port<T> {
             .downstreams
             .borrow_mut()
             .insert(downstream.id, Rc::clone(&downstream.upstream_binding));
-
-        let new_binding = Rc::clone(&my_class);
+        // `&*` is needed for clippy to be happy with the refrence while also
+        // working within the no-unsafe feature
+        let new_binding = Rc::clone(&*my_class);
 
         mut_downstream_cell.check_cycle(&self.id, &downstream.id)?;
 
-        mut_downstream_cell.set_upstream(&my_class);
+        mut_downstream_cell.set_upstream(&*my_class);
         *mut_downstream_cell.deref_mut() = new_binding;
         Ok(())
     }
@@ -440,7 +441,7 @@ impl<T: Sync> TriggerLike for Multiport<T> {
 
 impl<'a, T: Sync> IntoIterator for &'a mut Multiport<T> {
     type Item = &'a mut Port<T>;
-    type IntoIter = std::slice::IterMut<'a, Port<T>>;
+    type IntoIter = core::slice::IterMut<'a, Port<T>>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.ports.iter_mut()
@@ -449,7 +450,7 @@ impl<'a, T: Sync> IntoIterator for &'a mut Multiport<T> {
 
 impl<'a, T: Sync> IntoIterator for &'a Multiport<T> {
     type Item = &'a Port<T>;
-    type IntoIter = std::slice::Iter<'a, Port<T>>;
+    type IntoIter = core::slice::Iter<'a, Port<T>>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.ports.iter()

@@ -26,6 +26,8 @@ jobs:
       run: cargo test --all-features
     - name: Run benchmark tests
       run: cargo test --benches --all-features
+    - name: Run Embassy tests
+      run: cargo test --no-default-features --features embassy
     # documentation
     - name: Build documentation
       run: cargo doc --frozen --no-deps

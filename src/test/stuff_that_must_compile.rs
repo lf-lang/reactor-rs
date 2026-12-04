@@ -91,6 +91,7 @@ fn writable_port_bank_index(ctx: &mut ReactionCtx, bank: &Multiport<u32>) {
     let x: &Port<u32> = &bank[1];
 }
 
+#[cfg(feature = "std")]
 fn physical_spawn_elided(ctx: &mut ReactionCtx, mut action: PhysicalActionRef<u32>) {
     use std::thread;
 
