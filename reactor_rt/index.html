@@ -7,7 +7,7 @@ point for user documentation.</p>
 <p>Crate-level features include:</p>
 <ul>
 <li><code>std</code>: run on an operating system. Physical actions are fed
-by OS threads (<a href="struct.ReactionCtx.html#method.spawn_physical_thread" title="method reactor_rt::ReactionCtx::spawn_physical_thread">ReactionCtx::spawn_physical_thread</a>), and the
+by OS threads (<code>ReactionCtx::spawn_physical_thread</code>), and the
 program is started with <code>SyncScheduler::run_main</code>. This is a
 default feature.</li>
 <li><code>embassy</code>: run on a microcontroller without std (<code>no_std</code> + <code>alloc</code>),

@@ -748,232 +748,233 @@
 <a href=#748 id=748 data-nosnippet>748</a>        }
 <a href=#749 id=749 data-nosnippet>749</a>
 <a href=#750 id=750 data-nosnippet>750</a>        <span class="attr">#[allow(unused)]
-<a href=#751 id=751 data-nosnippet>751</a>        </span><span class="kw">fn </span>eprintln_graph(<span class="kw-2">&amp;</span><span class="self">self</span>) {
-<a href=#752 id=752 data-nosnippet>752</a>            <span class="macro">eprintln!</span>(<span class="string">"{}"</span>, <span class="self">self</span>.graph.format_dot(<span class="kw-2">&amp;</span><span class="self">self</span>.debug_info));
-<a href=#753 id=753 data-nosnippet>753</a>        }
-<a href=#754 id=754 data-nosnippet>754</a>    }
-<a href=#755 id=755 data-nosnippet>755</a>
-<a href=#756 id=756 data-nosnippet>756</a>    <span class="kw">struct </span>TestAssembler&lt;<span class="lifetime">'a</span>&gt; {
-<a href=#757 id=757 data-nosnippet>757</a>        fixture: <span class="kw-2">&amp;</span><span class="lifetime">'a </span><span class="kw-2">mut </span>TestGraphFixture,
-<a href=#758 id=758 data-nosnippet>758</a>        reactor_id: ReactorId,
-<a href=#759 id=759 data-nosnippet>759</a>        first_trigger_id: TriggerId,
-<a href=#760 id=760 data-nosnippet>760</a>    }
-<a href=#761 id=761 data-nosnippet>761</a>
-<a href=#762 id=762 data-nosnippet>762</a>    <span class="kw">impl </span>TestAssembler&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#763 id=763 data-nosnippet>763</a>        <span class="kw">fn </span>new_reactions&lt;<span class="kw">const </span>N: usize&gt;(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; [GlobalReactionId; N] {
-<a href=#764 id=764 data-nosnippet>764</a>            <span class="kw">let </span>result = <span class="macro">array!</span>[i =&gt; GlobalReactionId::new(<span class="self">self</span>.reactor_id, LocalReactionId::from_usize(i)); N];
-<a href=#765 id=765 data-nosnippet>765</a>            <span class="kw">let </span><span class="kw-2">mut </span>last = <span class="prelude-val">None</span>;
-<a href=#766 id=766 data-nosnippet>766</a>            <span class="kw">for </span>n <span class="kw">in </span><span class="kw-2">&amp;</span>result {
-<a href=#767 id=767 data-nosnippet>767</a>                <span class="self">self</span>.fixture.graph.record_reaction(<span class="kw-2">*</span>n);
-<a href=#768 id=768 data-nosnippet>768</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(last) = last {
-<a href=#769 id=769 data-nosnippet>769</a>                    <span class="self">self</span>.fixture.graph.reaction_priority(last, <span class="kw-2">*</span>n);
-<a href=#770 id=770 data-nosnippet>770</a>                }
-<a href=#771 id=771 data-nosnippet>771</a>                last = <span class="prelude-val">Some</span>(<span class="kw-2">*</span>n);
-<a href=#772 id=772 data-nosnippet>772</a>            }
-<a href=#773 id=773 data-nosnippet>773</a>            result
-<a href=#774 id=774 data-nosnippet>774</a>        }
-<a href=#775 id=775 data-nosnippet>775</a>
-<a href=#776 id=776 data-nosnippet>776</a>        <span class="kw">fn </span>new_ports&lt;<span class="kw">const </span>N: usize&gt;(<span class="kw-2">&amp;mut </span><span class="self">self</span>, names: [<span class="kw-2">&amp;</span><span class="lifetime">'static </span>str; N]) -&gt; [TriggerId; N] {
-<a href=#777 id=777 data-nosnippet>777</a>            <span class="kw">let </span>result = <span class="macro">array!</span>[<span class="kw">_ </span>=&gt; <span class="self">self</span>.fixture.next_trigger_id.get_and_incr().unwrap(); N];
-<a href=#778 id=778 data-nosnippet>778</a>            <span class="kw">for </span>(i, p) <span class="kw">in </span>result.iter().enumerate() {
-<a href=#779 id=779 data-nosnippet>779</a>                <span class="self">self</span>.fixture.graph.record_port(<span class="kw-2">*</span>p);
-<a href=#780 id=780 data-nosnippet>780</a>                <span class="self">self</span>.fixture.debug_info.record_trigger(<span class="kw-2">*</span>p, Cow::Borrowed(names[i]));
-<a href=#781 id=781 data-nosnippet>781</a>            }
-<a href=#782 id=782 data-nosnippet>782</a>            result
-<a href=#783 id=783 data-nosnippet>783</a>        }
-<a href=#784 id=784 data-nosnippet>784</a>    }
-<a href=#785 id=785 data-nosnippet>785</a>
-<a href=#786 id=786 data-nosnippet>786</a>    <span class="kw">impl </span>Drop <span class="kw">for </span>TestAssembler&lt;<span class="lifetime">'_</span>&gt; {
-<a href=#787 id=787 data-nosnippet>787</a>        <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
-<a href=#788 id=788 data-nosnippet>788</a>            <span class="kw">let </span>range = <span class="self">self</span>.first_trigger_id..<span class="self">self</span>.fixture.next_trigger_id;
-<a href=#789 id=789 data-nosnippet>789</a>            <span class="self">self</span>.fixture.debug_info.set_id_range(<span class="self">self</span>.reactor_id, range)
-<a href=#790 id=790 data-nosnippet>790</a>        }
-<a href=#791 id=791 data-nosnippet>791</a>    }
-<a href=#792 id=792 data-nosnippet>792</a>
-<a href=#793 id=793 data-nosnippet>793</a>    <span class="kw">fn </span>new_reaction(a: ReactorIdImpl, b: ReactionIdImpl) -&gt; GlobalReactionId {
-<a href=#794 id=794 data-nosnippet>794</a>        GlobalReactionId::new(ReactorId::new(a), LocalReactionId::new(b))
-<a href=#795 id=795 data-nosnippet>795</a>    }
-<a href=#796 id=796 data-nosnippet>796</a>
-<a href=#797 id=797 data-nosnippet>797</a>    <span class="attr">#[test]
-<a href=#798 id=798 data-nosnippet>798</a>    </span><span class="kw">fn </span>test_plan_merging_simple() {
-<a href=#799 id=799 data-nosnippet>799</a>        <span class="kw">let </span>level1 = LevelIx::from(<span class="number">1</span>);
-<a href=#800 id=800 data-nosnippet>800</a>        <span class="kw">let </span>level2 = LevelIx::from(<span class="number">2</span>);
-<a href=#801 id=801 data-nosnippet>801</a>
-<a href=#802 id=802 data-nosnippet>802</a>        <span class="kw">let </span><span class="kw-2">mut </span>p1 = ExecutableReactions::new();
-<a href=#803 id=803 data-nosnippet>803</a>        p1.insert(new_reaction(<span class="number">0</span>, <span class="number">2</span>), level1);
-<a href=#804 id=804 data-nosnippet>804</a>        <span class="kw">let </span><span class="kw-2">mut </span>p2 = ExecutableReactions::new();
-<a href=#805 id=805 data-nosnippet>805</a>        p2.insert(new_reaction(<span class="number">0</span>, <span class="number">3</span>), level2);
-<a href=#806 id=806 data-nosnippet>806</a>
-<a href=#807 id=807 data-nosnippet>807</a>        {
-<a href=#808 id=808 data-nosnippet>808</a>            <span class="kw">let </span><span class="kw-2">mut </span>p = p1.clone();
-<a href=#809 id=809 data-nosnippet>809</a>            p.absorb_after(<span class="kw-2">&amp;</span>p2, level1);
-<a href=#810 id=810 data-nosnippet>810</a>            <span class="macro">assert_eq!</span>(p.levels.get(<span class="kw-2">&amp;</span>level1), p1.levels.get(<span class="kw-2">&amp;</span>level1));
-<a href=#811 id=811 data-nosnippet>811</a>            <span class="macro">assert_eq!</span>(p.levels.get(<span class="kw-2">&amp;</span>level2), p2.levels.get(<span class="kw-2">&amp;</span>level2));
-<a href=#812 id=812 data-nosnippet>812</a>        }
-<a href=#813 id=813 data-nosnippet>813</a>    }
-<a href=#814 id=814 data-nosnippet>814</a>
-<a href=#815 id=815 data-nosnippet>815</a>    <span class="attr">#[test]
-<a href=#816 id=816 data-nosnippet>816</a>    </span><span class="kw">fn </span>test_plan_merging_overlap() {
-<a href=#817 id=817 data-nosnippet>817</a>        <span class="comment">// bug #14
-<a href=#818 id=818 data-nosnippet>818</a>        </span><span class="kw">let </span>level1 = LevelIx::from(<span class="number">1</span>);
-<a href=#819 id=819 data-nosnippet>819</a>        <span class="kw">let </span>level2 = LevelIx::from(<span class="number">2</span>);
-<a href=#820 id=820 data-nosnippet>820</a>
-<a href=#821 id=821 data-nosnippet>821</a>        <span class="kw">let </span><span class="kw-2">mut </span>p1 = ExecutableReactions::new();
-<a href=#822 id=822 data-nosnippet>822</a>        p1.insert(new_reaction(<span class="number">0</span>, <span class="number">2</span>), level1);
-<a href=#823 id=823 data-nosnippet>823</a>        <span class="kw">let </span><span class="kw-2">mut </span>p2 = ExecutableReactions::new();
-<a href=#824 id=824 data-nosnippet>824</a>        p2.insert(new_reaction(<span class="number">0</span>, <span class="number">2</span>), level1); <span class="comment">// this line is same as for p1
-<a href=#825 id=825 data-nosnippet>825</a>        </span>p2.insert(new_reaction(<span class="number">0</span>, <span class="number">3</span>), level2);
-<a href=#826 id=826 data-nosnippet>826</a>
-<a href=#827 id=827 data-nosnippet>827</a>        {
-<a href=#828 id=828 data-nosnippet>828</a>            <span class="kw">let </span><span class="kw-2">mut </span>p = p1.clone();
-<a href=#829 id=829 data-nosnippet>829</a>            p.absorb_after(<span class="kw-2">&amp;</span>p2, level1);
-<a href=#830 id=830 data-nosnippet>830</a>            <span class="macro">assert_eq!</span>(p.levels.get(<span class="kw-2">&amp;</span>level1), p1.levels.get(<span class="kw-2">&amp;</span>level1));
-<a href=#831 id=831 data-nosnippet>831</a>            <span class="macro">assert_eq!</span>(p.levels.get(<span class="kw-2">&amp;</span>level2), p2.levels.get(<span class="kw-2">&amp;</span>level2));
-<a href=#832 id=832 data-nosnippet>832</a>        }
-<a href=#833 id=833 data-nosnippet>833</a>    }
-<a href=#834 id=834 data-nosnippet>834</a>
-<a href=#835 id=835 data-nosnippet>835</a>    <span class="attr">#[test]
-<a href=#836 id=836 data-nosnippet>836</a>    </span><span class="kw">fn </span>test_level_assignment_simple() {
-<a href=#837 id=837 data-nosnippet>837</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
-<a href=#838 id=838 data-nosnippet>838</a>
-<a href=#839 id=839 data-nosnippet>839</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"main"</span>);
-<a href=#840 id=840 data-nosnippet>840</a>        <span class="kw">let </span>[n1, n2] = builder.new_reactions();
-<a href=#841 id=841 data-nosnippet>841</a>        <span class="kw">let </span>[p0] = builder.new_ports([<span class="string">"p0"</span>]);
-<a href=#842 id=842 data-nosnippet>842</a>        drop(builder);
-<a href=#843 id=843 data-nosnippet>843</a>
-<a href=#844 id=844 data-nosnippet>844</a>        test.graph.reaction_effects(n1, p0);
-<a href=#845 id=845 data-nosnippet>845</a>        test.graph.triggers_reaction(p0, n2);
-<a href=#846 id=846 data-nosnippet>846</a>
-<a href=#847 id=847 data-nosnippet>847</a>        <span class="kw">let </span>levels = test.number_reactions_by_level();
-<a href=#848 id=848 data-nosnippet>848</a>        <span class="macro">assert!</span>(levels[<span class="kw-2">&amp;</span>n1] &lt; levels[<span class="kw-2">&amp;</span>n2]);
-<a href=#849 id=849 data-nosnippet>849</a>    }
-<a href=#850 id=850 data-nosnippet>850</a>
-<a href=#851 id=851 data-nosnippet>851</a>    <span class="attr">#[test]
-<a href=#852 id=852 data-nosnippet>852</a>    </span><span class="kw">fn </span>test_level_assignment_diamond_1() {
-<a href=#853 id=853 data-nosnippet>853</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
-<a href=#854 id=854 data-nosnippet>854</a>
-<a href=#855 id=855 data-nosnippet>855</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"main"</span>);
-<a href=#856 id=856 data-nosnippet>856</a>        <span class="kw">let </span>[n1, n2] = builder.new_reactions();
-<a href=#857 id=857 data-nosnippet>857</a>        <span class="kw">let </span>[p0, p1] = builder.new_ports([<span class="string">"p0"</span>, <span class="string">"p1"</span>]);
-<a href=#858 id=858 data-nosnippet>858</a>        drop(builder);
-<a href=#859 id=859 data-nosnippet>859</a>
-<a href=#860 id=860 data-nosnippet>860</a>        test.graph.reaction_effects(n1, p0);
-<a href=#861 id=861 data-nosnippet>861</a>        test.graph.reaction_effects(n1, p1);
-<a href=#862 id=862 data-nosnippet>862</a>        test.graph.triggers_reaction(p0, n2);
-<a href=#863 id=863 data-nosnippet>863</a>        test.graph.triggers_reaction(p1, n2);
-<a href=#864 id=864 data-nosnippet>864</a>
-<a href=#865 id=865 data-nosnippet>865</a>        <span class="kw">let </span>levels = test.number_reactions_by_level();
-<a href=#866 id=866 data-nosnippet>866</a>        <span class="macro">assert!</span>(levels[<span class="kw-2">&amp;</span>n1] &lt; levels[<span class="kw-2">&amp;</span>n2]);
-<a href=#867 id=867 data-nosnippet>867</a>    }
-<a href=#868 id=868 data-nosnippet>868</a>
-<a href=#869 id=869 data-nosnippet>869</a>    <span class="comment">// this is a stress test that ensures our level assignment algo is not exponential
-<a href=#870 id=870 data-nosnippet>870</a>    </span><span class="attr">#[test]
-<a href=#871 id=871 data-nosnippet>871</a>    </span><span class="kw">fn </span>test_level_assignment_diamond_1_exponential() {
-<a href=#872 id=872 data-nosnippet>872</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
-<a href=#873 id=873 data-nosnippet>873</a>
-<a href=#874 id=874 data-nosnippet>874</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"top"</span>);
-<a href=#875 id=875 data-nosnippet>875</a>        <span class="kw">let </span>[<span class="kw-2">mut </span>prev_in] = builder.new_ports([<span class="string">"in"</span>]);
-<a href=#876 id=876 data-nosnippet>876</a>        drop(builder);
-<a href=#877 id=877 data-nosnippet>877</a>
-<a href=#878 id=878 data-nosnippet>878</a>        <span class="comment">// the number of paths in the graph is exponential
-<a href=#879 id=879 data-nosnippet>879</a>        // in this upper bound, here 3^60.
-<a href=#880 id=880 data-nosnippet>880</a>        </span><span class="kw">for </span>reactor_id <span class="kw">in </span><span class="number">0</span>..<span class="number">60 </span>{
-<a href=#881 id=881 data-nosnippet>881</a>            <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="macro">format!</span>(<span class="string">"r[{}]"</span>, reactor_id));
-<a href=#882 id=882 data-nosnippet>882</a>            <span class="kw">let </span>[n1, n2] = builder.new_reactions();
-<a href=#883 id=883 data-nosnippet>883</a>            <span class="kw">let </span>[p0, p1, out] = builder.new_ports([<span class="string">"p0"</span>, <span class="string">"p1"</span>, <span class="string">"out"</span>]);
-<a href=#884 id=884 data-nosnippet>884</a>            drop(builder);
-<a href=#885 id=885 data-nosnippet>885</a>
-<a href=#886 id=886 data-nosnippet>886</a>            <span class="comment">// make a diamond
-<a href=#887 id=887 data-nosnippet>887</a>            </span>test.graph.reaction_effects(n1, p0);
-<a href=#888 id=888 data-nosnippet>888</a>            test.graph.reaction_effects(n1, p1);
-<a href=#889 id=889 data-nosnippet>889</a>            test.graph.triggers_reaction(p0, n2);
-<a href=#890 id=890 data-nosnippet>890</a>            test.graph.triggers_reaction(p1, n2);
-<a href=#891 id=891 data-nosnippet>891</a>
-<a href=#892 id=892 data-nosnippet>892</a>            <span class="comment">// connect to prev_in
-<a href=#893 id=893 data-nosnippet>893</a>            </span>test.graph.triggers_reaction(prev_in, n1);
-<a href=#894 id=894 data-nosnippet>894</a>            <span class="comment">// replace prev_in with out
-<a href=#895 id=895 data-nosnippet>895</a>            </span>test.graph.reaction_effects(n2, out);
-<a href=#896 id=896 data-nosnippet>896</a>            prev_in = out;
-<a href=#897 id=897 data-nosnippet>897</a>        }
-<a href=#898 id=898 data-nosnippet>898</a>
-<a href=#899 id=899 data-nosnippet>899</a>        <span class="comment">// to debug this lower the graph size
-<a href=#900 id=900 data-nosnippet>900</a>        // test.eprintln_graph();
-<a href=#901 id=901 data-nosnippet>901</a>        </span><span class="kw">let </span>levels = test.number_reactions_by_level();
-<a href=#902 id=902 data-nosnippet>902</a>
-<a href=#903 id=903 data-nosnippet>903</a>        <span class="macro">assert_eq!</span>(levels.len(), <span class="number">120</span>);
-<a href=#904 id=904 data-nosnippet>904</a>    }
-<a href=#905 id=905 data-nosnippet>905</a>
-<a href=#906 id=906 data-nosnippet>906</a>    <span class="attr">#[test]
-<a href=#907 id=907 data-nosnippet>907</a>    </span><span class="kw">fn </span>test_level_assignment_diamond_depth2_exponential() {
-<a href=#908 id=908 data-nosnippet>908</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
-<a href=#909 id=909 data-nosnippet>909</a>
-<a href=#910 id=910 data-nosnippet>910</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"top"</span>);
-<a href=#911 id=911 data-nosnippet>911</a>        <span class="kw">let </span>[<span class="kw-2">mut </span>prev_in] = builder.new_ports([<span class="string">"in"</span>]);
-<a href=#912 id=912 data-nosnippet>912</a>        drop(builder);
-<a href=#913 id=913 data-nosnippet>913</a>
-<a href=#914 id=914 data-nosnippet>914</a>        <span class="comment">// the number of paths in the graph is exponential
-<a href=#915 id=915 data-nosnippet>915</a>        // in this upper bound, here 3^60.
-<a href=#916 id=916 data-nosnippet>916</a>        </span><span class="kw">for </span>reactor_id <span class="kw">in </span><span class="number">0</span>..<span class="number">60 </span>{
-<a href=#917 id=917 data-nosnippet>917</a>            <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="macro">format!</span>(<span class="string">"r[{}]"</span>, reactor_id));
-<a href=#918 id=918 data-nosnippet>918</a>            <span class="kw">let </span>[n1, n2] = builder.new_reactions();
-<a href=#919 id=919 data-nosnippet>919</a>            <span class="kw">let </span>[p0, p01, p1, p11, out] = builder.new_ports([<span class="string">"p0"</span>, <span class="string">"p01"</span>, <span class="string">"p1"</span>, <span class="string">"p11"</span>, <span class="string">"out"</span>]);
-<a href=#920 id=920 data-nosnippet>920</a>            drop(builder);
-<a href=#921 id=921 data-nosnippet>921</a>
-<a href=#922 id=922 data-nosnippet>922</a>            <span class="comment">// make a diamond OF DEPTH &gt; 1
-<a href=#923 id=923 data-nosnippet>923</a>
-<a href=#924 id=924 data-nosnippet>924</a>            </span>test.graph.port_bind_untyped(p0, p01);
-<a href=#925 id=925 data-nosnippet>925</a>            test.graph.port_bind_untyped(p1, p11);
-<a href=#926 id=926 data-nosnippet>926</a>
-<a href=#927 id=927 data-nosnippet>927</a>            test.graph.reaction_effects(n1, p0);
-<a href=#928 id=928 data-nosnippet>928</a>            test.graph.reaction_effects(n1, p1);
-<a href=#929 id=929 data-nosnippet>929</a>            test.graph.triggers_reaction(p01, n2);
-<a href=#930 id=930 data-nosnippet>930</a>            test.graph.triggers_reaction(p11, n2);
-<a href=#931 id=931 data-nosnippet>931</a>
-<a href=#932 id=932 data-nosnippet>932</a>            <span class="comment">// connect to prev_in
-<a href=#933 id=933 data-nosnippet>933</a>            </span>test.graph.triggers_reaction(prev_in, n1);
-<a href=#934 id=934 data-nosnippet>934</a>            <span class="comment">// replace prev_in with out
-<a href=#935 id=935 data-nosnippet>935</a>            </span>test.graph.reaction_effects(n2, out);
-<a href=#936 id=936 data-nosnippet>936</a>            prev_in = out;
-<a href=#937 id=937 data-nosnippet>937</a>        }
-<a href=#938 id=938 data-nosnippet>938</a>
-<a href=#939 id=939 data-nosnippet>939</a>        <span class="comment">// to debug this lower the graph size
-<a href=#940 id=940 data-nosnippet>940</a>        // test.eprintln_graph();
-<a href=#941 id=941 data-nosnippet>941</a>        </span><span class="kw">let </span>levels = test.number_reactions_by_level();
-<a href=#942 id=942 data-nosnippet>942</a>
-<a href=#943 id=943 data-nosnippet>943</a>        <span class="macro">assert_eq!</span>(levels.len(), <span class="number">120</span>);
-<a href=#944 id=944 data-nosnippet>944</a>    }
-<a href=#945 id=945 data-nosnippet>945</a>
-<a href=#946 id=946 data-nosnippet>946</a>    <span class="attr">#[test]
-<a href=#947 id=947 data-nosnippet>947</a>    </span><span class="kw">fn </span>test_graph_dump() {
-<a href=#948 id=948 data-nosnippet>948</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
-<a href=#949 id=949 data-nosnippet>949</a>
-<a href=#950 id=950 data-nosnippet>950</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"main"</span>);
-<a href=#951 id=951 data-nosnippet>951</a>        <span class="kw">let </span>[n1, n2] = builder.new_reactions();
-<a href=#952 id=952 data-nosnippet>952</a>        <span class="kw">let </span>[p0, p1] = builder.new_ports([<span class="string">"p0"</span>, <span class="string">"p1"</span>]);
-<a href=#953 id=953 data-nosnippet>953</a>        drop(builder);
-<a href=#954 id=954 data-nosnippet>954</a>
-<a href=#955 id=955 data-nosnippet>955</a>        test.graph.reaction_effects(n1, p0);
-<a href=#956 id=956 data-nosnippet>956</a>        test.graph.reaction_effects(n1, p1);
-<a href=#957 id=957 data-nosnippet>957</a>        test.graph.triggers_reaction(p0, n2);
-<a href=#958 id=958 data-nosnippet>958</a>        test.graph.triggers_reaction(p1, n2);
-<a href=#959 id=959 data-nosnippet>959</a>
-<a href=#960 id=960 data-nosnippet>960</a>        <span class="macro">assert_eq!</span>(
-<a href=#961 id=961 data-nosnippet>961</a>            test.graph.format_dot(<span class="kw-2">&amp;</span>test.debug_info),
-<a href=#962 id=962 data-nosnippet>962</a>            <span class="string">r#"digraph {
-<a href=#963 id=963 data-nosnippet>963</a>    0 [ label = "startup" ]
-<a href=#964 id=964 data-nosnippet>964</a>    1 [ label = "shutdown" ]
-<a href=#965 id=965 data-nosnippet>965</a>    2 [ label = "Reaction(main/0)" ]
-<a href=#966 id=966 data-nosnippet>966</a>    3 [ label = "Reaction(main/1)" ]
-<a href=#967 id=967 data-nosnippet>967</a>    4 [ label = "Port(main/p0)" ]
-<a href=#968 id=968 data-nosnippet>968</a>    5 [ label = "Port(main/p1)" ]
-<a href=#969 id=969 data-nosnippet>969</a>    2 -&gt; 3 [ ]
-<a href=#970 id=970 data-nosnippet>970</a>    2 -&gt; 4 [ ]
-<a href=#971 id=971 data-nosnippet>971</a>    2 -&gt; 5 [ ]
-<a href=#972 id=972 data-nosnippet>972</a>    4 -&gt; 3 [ ]
-<a href=#973 id=973 data-nosnippet>973</a>    5 -&gt; 3 [ ]
-<a href=#974 id=974 data-nosnippet>974</a>}
-<a href=#975 id=975 data-nosnippet>975</a>"#
-<a href=#976 id=976 data-nosnippet>976</a>        </span>);
-<a href=#977 id=977 data-nosnippet>977</a>    }
-<a href=#978 id=978 data-nosnippet>978</a>}
+<a href=#751 id=751 data-nosnippet>751</a>        #[cfg(feature = <span class="string">"std"</span>)]
+<a href=#752 id=752 data-nosnippet>752</a>        </span><span class="kw">fn </span>eprintln_graph(<span class="kw-2">&amp;</span><span class="self">self</span>) {
+<a href=#753 id=753 data-nosnippet>753</a>            <span class="macro">eprintln!</span>(<span class="string">"{}"</span>, <span class="self">self</span>.graph.format_dot(<span class="kw-2">&amp;</span><span class="self">self</span>.debug_info));
+<a href=#754 id=754 data-nosnippet>754</a>        }
+<a href=#755 id=755 data-nosnippet>755</a>    }
+<a href=#756 id=756 data-nosnippet>756</a>
+<a href=#757 id=757 data-nosnippet>757</a>    <span class="kw">struct </span>TestAssembler&lt;<span class="lifetime">'a</span>&gt; {
+<a href=#758 id=758 data-nosnippet>758</a>        fixture: <span class="kw-2">&amp;</span><span class="lifetime">'a </span><span class="kw-2">mut </span>TestGraphFixture,
+<a href=#759 id=759 data-nosnippet>759</a>        reactor_id: ReactorId,
+<a href=#760 id=760 data-nosnippet>760</a>        first_trigger_id: TriggerId,
+<a href=#761 id=761 data-nosnippet>761</a>    }
+<a href=#762 id=762 data-nosnippet>762</a>
+<a href=#763 id=763 data-nosnippet>763</a>    <span class="kw">impl </span>TestAssembler&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#764 id=764 data-nosnippet>764</a>        <span class="kw">fn </span>new_reactions&lt;<span class="kw">const </span>N: usize&gt;(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; [GlobalReactionId; N] {
+<a href=#765 id=765 data-nosnippet>765</a>            <span class="kw">let </span>result = <span class="macro">array!</span>[i =&gt; GlobalReactionId::new(<span class="self">self</span>.reactor_id, LocalReactionId::from_usize(i)); N];
+<a href=#766 id=766 data-nosnippet>766</a>            <span class="kw">let </span><span class="kw-2">mut </span>last = <span class="prelude-val">None</span>;
+<a href=#767 id=767 data-nosnippet>767</a>            <span class="kw">for </span>n <span class="kw">in </span><span class="kw-2">&amp;</span>result {
+<a href=#768 id=768 data-nosnippet>768</a>                <span class="self">self</span>.fixture.graph.record_reaction(<span class="kw-2">*</span>n);
+<a href=#769 id=769 data-nosnippet>769</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(last) = last {
+<a href=#770 id=770 data-nosnippet>770</a>                    <span class="self">self</span>.fixture.graph.reaction_priority(last, <span class="kw-2">*</span>n);
+<a href=#771 id=771 data-nosnippet>771</a>                }
+<a href=#772 id=772 data-nosnippet>772</a>                last = <span class="prelude-val">Some</span>(<span class="kw-2">*</span>n);
+<a href=#773 id=773 data-nosnippet>773</a>            }
+<a href=#774 id=774 data-nosnippet>774</a>            result
+<a href=#775 id=775 data-nosnippet>775</a>        }
+<a href=#776 id=776 data-nosnippet>776</a>
+<a href=#777 id=777 data-nosnippet>777</a>        <span class="kw">fn </span>new_ports&lt;<span class="kw">const </span>N: usize&gt;(<span class="kw-2">&amp;mut </span><span class="self">self</span>, names: [<span class="kw-2">&amp;</span><span class="lifetime">'static </span>str; N]) -&gt; [TriggerId; N] {
+<a href=#778 id=778 data-nosnippet>778</a>            <span class="kw">let </span>result = <span class="macro">array!</span>[<span class="kw">_ </span>=&gt; <span class="self">self</span>.fixture.next_trigger_id.get_and_incr().unwrap(); N];
+<a href=#779 id=779 data-nosnippet>779</a>            <span class="kw">for </span>(i, p) <span class="kw">in </span>result.iter().enumerate() {
+<a href=#780 id=780 data-nosnippet>780</a>                <span class="self">self</span>.fixture.graph.record_port(<span class="kw-2">*</span>p);
+<a href=#781 id=781 data-nosnippet>781</a>                <span class="self">self</span>.fixture.debug_info.record_trigger(<span class="kw-2">*</span>p, Cow::Borrowed(names[i]));
+<a href=#782 id=782 data-nosnippet>782</a>            }
+<a href=#783 id=783 data-nosnippet>783</a>            result
+<a href=#784 id=784 data-nosnippet>784</a>        }
+<a href=#785 id=785 data-nosnippet>785</a>    }
+<a href=#786 id=786 data-nosnippet>786</a>
+<a href=#787 id=787 data-nosnippet>787</a>    <span class="kw">impl </span>Drop <span class="kw">for </span>TestAssembler&lt;<span class="lifetime">'_</span>&gt; {
+<a href=#788 id=788 data-nosnippet>788</a>        <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+<a href=#789 id=789 data-nosnippet>789</a>            <span class="kw">let </span>range = <span class="self">self</span>.first_trigger_id..<span class="self">self</span>.fixture.next_trigger_id;
+<a href=#790 id=790 data-nosnippet>790</a>            <span class="self">self</span>.fixture.debug_info.set_id_range(<span class="self">self</span>.reactor_id, range)
+<a href=#791 id=791 data-nosnippet>791</a>        }
+<a href=#792 id=792 data-nosnippet>792</a>    }
+<a href=#793 id=793 data-nosnippet>793</a>
+<a href=#794 id=794 data-nosnippet>794</a>    <span class="kw">fn </span>new_reaction(a: ReactorIdImpl, b: ReactionIdImpl) -&gt; GlobalReactionId {
+<a href=#795 id=795 data-nosnippet>795</a>        GlobalReactionId::new(ReactorId::new(a), LocalReactionId::new(b))
+<a href=#796 id=796 data-nosnippet>796</a>    }
+<a href=#797 id=797 data-nosnippet>797</a>
+<a href=#798 id=798 data-nosnippet>798</a>    <span class="attr">#[test]
+<a href=#799 id=799 data-nosnippet>799</a>    </span><span class="kw">fn </span>test_plan_merging_simple() {
+<a href=#800 id=800 data-nosnippet>800</a>        <span class="kw">let </span>level1 = LevelIx::from(<span class="number">1</span>);
+<a href=#801 id=801 data-nosnippet>801</a>        <span class="kw">let </span>level2 = LevelIx::from(<span class="number">2</span>);
+<a href=#802 id=802 data-nosnippet>802</a>
+<a href=#803 id=803 data-nosnippet>803</a>        <span class="kw">let </span><span class="kw-2">mut </span>p1 = ExecutableReactions::new();
+<a href=#804 id=804 data-nosnippet>804</a>        p1.insert(new_reaction(<span class="number">0</span>, <span class="number">2</span>), level1);
+<a href=#805 id=805 data-nosnippet>805</a>        <span class="kw">let </span><span class="kw-2">mut </span>p2 = ExecutableReactions::new();
+<a href=#806 id=806 data-nosnippet>806</a>        p2.insert(new_reaction(<span class="number">0</span>, <span class="number">3</span>), level2);
+<a href=#807 id=807 data-nosnippet>807</a>
+<a href=#808 id=808 data-nosnippet>808</a>        {
+<a href=#809 id=809 data-nosnippet>809</a>            <span class="kw">let </span><span class="kw-2">mut </span>p = p1.clone();
+<a href=#810 id=810 data-nosnippet>810</a>            p.absorb_after(<span class="kw-2">&amp;</span>p2, level1);
+<a href=#811 id=811 data-nosnippet>811</a>            <span class="macro">assert_eq!</span>(p.levels.get(<span class="kw-2">&amp;</span>level1), p1.levels.get(<span class="kw-2">&amp;</span>level1));
+<a href=#812 id=812 data-nosnippet>812</a>            <span class="macro">assert_eq!</span>(p.levels.get(<span class="kw-2">&amp;</span>level2), p2.levels.get(<span class="kw-2">&amp;</span>level2));
+<a href=#813 id=813 data-nosnippet>813</a>        }
+<a href=#814 id=814 data-nosnippet>814</a>    }
+<a href=#815 id=815 data-nosnippet>815</a>
+<a href=#816 id=816 data-nosnippet>816</a>    <span class="attr">#[test]
+<a href=#817 id=817 data-nosnippet>817</a>    </span><span class="kw">fn </span>test_plan_merging_overlap() {
+<a href=#818 id=818 data-nosnippet>818</a>        <span class="comment">// bug #14
+<a href=#819 id=819 data-nosnippet>819</a>        </span><span class="kw">let </span>level1 = LevelIx::from(<span class="number">1</span>);
+<a href=#820 id=820 data-nosnippet>820</a>        <span class="kw">let </span>level2 = LevelIx::from(<span class="number">2</span>);
+<a href=#821 id=821 data-nosnippet>821</a>
+<a href=#822 id=822 data-nosnippet>822</a>        <span class="kw">let </span><span class="kw-2">mut </span>p1 = ExecutableReactions::new();
+<a href=#823 id=823 data-nosnippet>823</a>        p1.insert(new_reaction(<span class="number">0</span>, <span class="number">2</span>), level1);
+<a href=#824 id=824 data-nosnippet>824</a>        <span class="kw">let </span><span class="kw-2">mut </span>p2 = ExecutableReactions::new();
+<a href=#825 id=825 data-nosnippet>825</a>        p2.insert(new_reaction(<span class="number">0</span>, <span class="number">2</span>), level1); <span class="comment">// this line is same as for p1
+<a href=#826 id=826 data-nosnippet>826</a>        </span>p2.insert(new_reaction(<span class="number">0</span>, <span class="number">3</span>), level2);
+<a href=#827 id=827 data-nosnippet>827</a>
+<a href=#828 id=828 data-nosnippet>828</a>        {
+<a href=#829 id=829 data-nosnippet>829</a>            <span class="kw">let </span><span class="kw-2">mut </span>p = p1.clone();
+<a href=#830 id=830 data-nosnippet>830</a>            p.absorb_after(<span class="kw-2">&amp;</span>p2, level1);
+<a href=#831 id=831 data-nosnippet>831</a>            <span class="macro">assert_eq!</span>(p.levels.get(<span class="kw-2">&amp;</span>level1), p1.levels.get(<span class="kw-2">&amp;</span>level1));
+<a href=#832 id=832 data-nosnippet>832</a>            <span class="macro">assert_eq!</span>(p.levels.get(<span class="kw-2">&amp;</span>level2), p2.levels.get(<span class="kw-2">&amp;</span>level2));
+<a href=#833 id=833 data-nosnippet>833</a>        }
+<a href=#834 id=834 data-nosnippet>834</a>    }
+<a href=#835 id=835 data-nosnippet>835</a>
+<a href=#836 id=836 data-nosnippet>836</a>    <span class="attr">#[test]
+<a href=#837 id=837 data-nosnippet>837</a>    </span><span class="kw">fn </span>test_level_assignment_simple() {
+<a href=#838 id=838 data-nosnippet>838</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
+<a href=#839 id=839 data-nosnippet>839</a>
+<a href=#840 id=840 data-nosnippet>840</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"main"</span>);
+<a href=#841 id=841 data-nosnippet>841</a>        <span class="kw">let </span>[n1, n2] = builder.new_reactions();
+<a href=#842 id=842 data-nosnippet>842</a>        <span class="kw">let </span>[p0] = builder.new_ports([<span class="string">"p0"</span>]);
+<a href=#843 id=843 data-nosnippet>843</a>        drop(builder);
+<a href=#844 id=844 data-nosnippet>844</a>
+<a href=#845 id=845 data-nosnippet>845</a>        test.graph.reaction_effects(n1, p0);
+<a href=#846 id=846 data-nosnippet>846</a>        test.graph.triggers_reaction(p0, n2);
+<a href=#847 id=847 data-nosnippet>847</a>
+<a href=#848 id=848 data-nosnippet>848</a>        <span class="kw">let </span>levels = test.number_reactions_by_level();
+<a href=#849 id=849 data-nosnippet>849</a>        <span class="macro">assert!</span>(levels[<span class="kw-2">&amp;</span>n1] &lt; levels[<span class="kw-2">&amp;</span>n2]);
+<a href=#850 id=850 data-nosnippet>850</a>    }
+<a href=#851 id=851 data-nosnippet>851</a>
+<a href=#852 id=852 data-nosnippet>852</a>    <span class="attr">#[test]
+<a href=#853 id=853 data-nosnippet>853</a>    </span><span class="kw">fn </span>test_level_assignment_diamond_1() {
+<a href=#854 id=854 data-nosnippet>854</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
+<a href=#855 id=855 data-nosnippet>855</a>
+<a href=#856 id=856 data-nosnippet>856</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"main"</span>);
+<a href=#857 id=857 data-nosnippet>857</a>        <span class="kw">let </span>[n1, n2] = builder.new_reactions();
+<a href=#858 id=858 data-nosnippet>858</a>        <span class="kw">let </span>[p0, p1] = builder.new_ports([<span class="string">"p0"</span>, <span class="string">"p1"</span>]);
+<a href=#859 id=859 data-nosnippet>859</a>        drop(builder);
+<a href=#860 id=860 data-nosnippet>860</a>
+<a href=#861 id=861 data-nosnippet>861</a>        test.graph.reaction_effects(n1, p0);
+<a href=#862 id=862 data-nosnippet>862</a>        test.graph.reaction_effects(n1, p1);
+<a href=#863 id=863 data-nosnippet>863</a>        test.graph.triggers_reaction(p0, n2);
+<a href=#864 id=864 data-nosnippet>864</a>        test.graph.triggers_reaction(p1, n2);
+<a href=#865 id=865 data-nosnippet>865</a>
+<a href=#866 id=866 data-nosnippet>866</a>        <span class="kw">let </span>levels = test.number_reactions_by_level();
+<a href=#867 id=867 data-nosnippet>867</a>        <span class="macro">assert!</span>(levels[<span class="kw-2">&amp;</span>n1] &lt; levels[<span class="kw-2">&amp;</span>n2]);
+<a href=#868 id=868 data-nosnippet>868</a>    }
+<a href=#869 id=869 data-nosnippet>869</a>
+<a href=#870 id=870 data-nosnippet>870</a>    <span class="comment">// this is a stress test that ensures our level assignment algo is not exponential
+<a href=#871 id=871 data-nosnippet>871</a>    </span><span class="attr">#[test]
+<a href=#872 id=872 data-nosnippet>872</a>    </span><span class="kw">fn </span>test_level_assignment_diamond_1_exponential() {
+<a href=#873 id=873 data-nosnippet>873</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
+<a href=#874 id=874 data-nosnippet>874</a>
+<a href=#875 id=875 data-nosnippet>875</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"top"</span>);
+<a href=#876 id=876 data-nosnippet>876</a>        <span class="kw">let </span>[<span class="kw-2">mut </span>prev_in] = builder.new_ports([<span class="string">"in"</span>]);
+<a href=#877 id=877 data-nosnippet>877</a>        drop(builder);
+<a href=#878 id=878 data-nosnippet>878</a>
+<a href=#879 id=879 data-nosnippet>879</a>        <span class="comment">// the number of paths in the graph is exponential
+<a href=#880 id=880 data-nosnippet>880</a>        // in this upper bound, here 3^60.
+<a href=#881 id=881 data-nosnippet>881</a>        </span><span class="kw">for </span>reactor_id <span class="kw">in </span><span class="number">0</span>..<span class="number">60 </span>{
+<a href=#882 id=882 data-nosnippet>882</a>            <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="macro">format!</span>(<span class="string">"r[{}]"</span>, reactor_id));
+<a href=#883 id=883 data-nosnippet>883</a>            <span class="kw">let </span>[n1, n2] = builder.new_reactions();
+<a href=#884 id=884 data-nosnippet>884</a>            <span class="kw">let </span>[p0, p1, out] = builder.new_ports([<span class="string">"p0"</span>, <span class="string">"p1"</span>, <span class="string">"out"</span>]);
+<a href=#885 id=885 data-nosnippet>885</a>            drop(builder);
+<a href=#886 id=886 data-nosnippet>886</a>
+<a href=#887 id=887 data-nosnippet>887</a>            <span class="comment">// make a diamond
+<a href=#888 id=888 data-nosnippet>888</a>            </span>test.graph.reaction_effects(n1, p0);
+<a href=#889 id=889 data-nosnippet>889</a>            test.graph.reaction_effects(n1, p1);
+<a href=#890 id=890 data-nosnippet>890</a>            test.graph.triggers_reaction(p0, n2);
+<a href=#891 id=891 data-nosnippet>891</a>            test.graph.triggers_reaction(p1, n2);
+<a href=#892 id=892 data-nosnippet>892</a>
+<a href=#893 id=893 data-nosnippet>893</a>            <span class="comment">// connect to prev_in
+<a href=#894 id=894 data-nosnippet>894</a>            </span>test.graph.triggers_reaction(prev_in, n1);
+<a href=#895 id=895 data-nosnippet>895</a>            <span class="comment">// replace prev_in with out
+<a href=#896 id=896 data-nosnippet>896</a>            </span>test.graph.reaction_effects(n2, out);
+<a href=#897 id=897 data-nosnippet>897</a>            prev_in = out;
+<a href=#898 id=898 data-nosnippet>898</a>        }
+<a href=#899 id=899 data-nosnippet>899</a>
+<a href=#900 id=900 data-nosnippet>900</a>        <span class="comment">// to debug this lower the graph size
+<a href=#901 id=901 data-nosnippet>901</a>        // test.eprintln_graph();
+<a href=#902 id=902 data-nosnippet>902</a>        </span><span class="kw">let </span>levels = test.number_reactions_by_level();
+<a href=#903 id=903 data-nosnippet>903</a>
+<a href=#904 id=904 data-nosnippet>904</a>        <span class="macro">assert_eq!</span>(levels.len(), <span class="number">120</span>);
+<a href=#905 id=905 data-nosnippet>905</a>    }
+<a href=#906 id=906 data-nosnippet>906</a>
+<a href=#907 id=907 data-nosnippet>907</a>    <span class="attr">#[test]
+<a href=#908 id=908 data-nosnippet>908</a>    </span><span class="kw">fn </span>test_level_assignment_diamond_depth2_exponential() {
+<a href=#909 id=909 data-nosnippet>909</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
+<a href=#910 id=910 data-nosnippet>910</a>
+<a href=#911 id=911 data-nosnippet>911</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"top"</span>);
+<a href=#912 id=912 data-nosnippet>912</a>        <span class="kw">let </span>[<span class="kw-2">mut </span>prev_in] = builder.new_ports([<span class="string">"in"</span>]);
+<a href=#913 id=913 data-nosnippet>913</a>        drop(builder);
+<a href=#914 id=914 data-nosnippet>914</a>
+<a href=#915 id=915 data-nosnippet>915</a>        <span class="comment">// the number of paths in the graph is exponential
+<a href=#916 id=916 data-nosnippet>916</a>        // in this upper bound, here 3^60.
+<a href=#917 id=917 data-nosnippet>917</a>        </span><span class="kw">for </span>reactor_id <span class="kw">in </span><span class="number">0</span>..<span class="number">60 </span>{
+<a href=#918 id=918 data-nosnippet>918</a>            <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="macro">format!</span>(<span class="string">"r[{}]"</span>, reactor_id));
+<a href=#919 id=919 data-nosnippet>919</a>            <span class="kw">let </span>[n1, n2] = builder.new_reactions();
+<a href=#920 id=920 data-nosnippet>920</a>            <span class="kw">let </span>[p0, p01, p1, p11, out] = builder.new_ports([<span class="string">"p0"</span>, <span class="string">"p01"</span>, <span class="string">"p1"</span>, <span class="string">"p11"</span>, <span class="string">"out"</span>]);
+<a href=#921 id=921 data-nosnippet>921</a>            drop(builder);
+<a href=#922 id=922 data-nosnippet>922</a>
+<a href=#923 id=923 data-nosnippet>923</a>            <span class="comment">// make a diamond OF DEPTH &gt; 1
+<a href=#924 id=924 data-nosnippet>924</a>
+<a href=#925 id=925 data-nosnippet>925</a>            </span>test.graph.port_bind_untyped(p0, p01);
+<a href=#926 id=926 data-nosnippet>926</a>            test.graph.port_bind_untyped(p1, p11);
+<a href=#927 id=927 data-nosnippet>927</a>
+<a href=#928 id=928 data-nosnippet>928</a>            test.graph.reaction_effects(n1, p0);
+<a href=#929 id=929 data-nosnippet>929</a>            test.graph.reaction_effects(n1, p1);
+<a href=#930 id=930 data-nosnippet>930</a>            test.graph.triggers_reaction(p01, n2);
+<a href=#931 id=931 data-nosnippet>931</a>            test.graph.triggers_reaction(p11, n2);
+<a href=#932 id=932 data-nosnippet>932</a>
+<a href=#933 id=933 data-nosnippet>933</a>            <span class="comment">// connect to prev_in
+<a href=#934 id=934 data-nosnippet>934</a>            </span>test.graph.triggers_reaction(prev_in, n1);
+<a href=#935 id=935 data-nosnippet>935</a>            <span class="comment">// replace prev_in with out
+<a href=#936 id=936 data-nosnippet>936</a>            </span>test.graph.reaction_effects(n2, out);
+<a href=#937 id=937 data-nosnippet>937</a>            prev_in = out;
+<a href=#938 id=938 data-nosnippet>938</a>        }
+<a href=#939 id=939 data-nosnippet>939</a>
+<a href=#940 id=940 data-nosnippet>940</a>        <span class="comment">// to debug this lower the graph size
+<a href=#941 id=941 data-nosnippet>941</a>        // test.eprintln_graph();
+<a href=#942 id=942 data-nosnippet>942</a>        </span><span class="kw">let </span>levels = test.number_reactions_by_level();
+<a href=#943 id=943 data-nosnippet>943</a>
+<a href=#944 id=944 data-nosnippet>944</a>        <span class="macro">assert_eq!</span>(levels.len(), <span class="number">120</span>);
+<a href=#945 id=945 data-nosnippet>945</a>    }
+<a href=#946 id=946 data-nosnippet>946</a>
+<a href=#947 id=947 data-nosnippet>947</a>    <span class="attr">#[test]
+<a href=#948 id=948 data-nosnippet>948</a>    </span><span class="kw">fn </span>test_graph_dump() {
+<a href=#949 id=949 data-nosnippet>949</a>        <span class="kw">let </span><span class="kw-2">mut </span>test = TestGraphFixture::new();
+<a href=#950 id=950 data-nosnippet>950</a>
+<a href=#951 id=951 data-nosnippet>951</a>        <span class="kw">let </span><span class="kw-2">mut </span>builder = test.new_reactor(<span class="string">"main"</span>);
+<a href=#952 id=952 data-nosnippet>952</a>        <span class="kw">let </span>[n1, n2] = builder.new_reactions();
+<a href=#953 id=953 data-nosnippet>953</a>        <span class="kw">let </span>[p0, p1] = builder.new_ports([<span class="string">"p0"</span>, <span class="string">"p1"</span>]);
+<a href=#954 id=954 data-nosnippet>954</a>        drop(builder);
+<a href=#955 id=955 data-nosnippet>955</a>
+<a href=#956 id=956 data-nosnippet>956</a>        test.graph.reaction_effects(n1, p0);
+<a href=#957 id=957 data-nosnippet>957</a>        test.graph.reaction_effects(n1, p1);
+<a href=#958 id=958 data-nosnippet>958</a>        test.graph.triggers_reaction(p0, n2);
+<a href=#959 id=959 data-nosnippet>959</a>        test.graph.triggers_reaction(p1, n2);
+<a href=#960 id=960 data-nosnippet>960</a>
+<a href=#961 id=961 data-nosnippet>961</a>        <span class="macro">assert_eq!</span>(
+<a href=#962 id=962 data-nosnippet>962</a>            test.graph.format_dot(<span class="kw-2">&amp;</span>test.debug_info),
+<a href=#963 id=963 data-nosnippet>963</a>            <span class="string">r#"digraph {
+<a href=#964 id=964 data-nosnippet>964</a>    0 [ label = "startup" ]
+<a href=#965 id=965 data-nosnippet>965</a>    1 [ label = "shutdown" ]
+<a href=#966 id=966 data-nosnippet>966</a>    2 [ label = "Reaction(main/0)" ]
+<a href=#967 id=967 data-nosnippet>967</a>    3 [ label = "Reaction(main/1)" ]
+<a href=#968 id=968 data-nosnippet>968</a>    4 [ label = "Port(main/p0)" ]
+<a href=#969 id=969 data-nosnippet>969</a>    5 [ label = "Port(main/p1)" ]
+<a href=#970 id=970 data-nosnippet>970</a>    2 -&gt; 3 [ ]
+<a href=#971 id=971 data-nosnippet>971</a>    2 -&gt; 4 [ ]
+<a href=#972 id=972 data-nosnippet>972</a>    2 -&gt; 5 [ ]
+<a href=#973 id=973 data-nosnippet>973</a>    4 -&gt; 3 [ ]
+<a href=#974 id=974 data-nosnippet>974</a>    5 -&gt; 3 [ ]
+<a href=#975 id=975 data-nosnippet>975</a>}
+<a href=#976 id=976 data-nosnippet>976</a>"#
+<a href=#977 id=977 data-nosnippet>977</a>        </span>);
+<a href=#978 id=978 data-nosnippet>978</a>    }
+<a href=#979 id=979 data-nosnippet>979</a>}
 </code></pre></div></section></main></body></html>
