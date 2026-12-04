@@ -71,7 +71,7 @@ impl ReactionTrigger<()> for Timer {
         } else if elapsed < self.offset || !self.is_periodic() {
             false
         } else {
-            ((elapsed - self.offset).as_nanos() % self.period.as_nanos()) == 0
+            (elapsed - self.offset).as_nanos().is_multiple_of(self.period.as_nanos())
         }
     }
 

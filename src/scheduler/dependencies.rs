@@ -748,6 +748,7 @@ pub mod test {
         }
 
         #[allow(unused)]
+        #[cfg(feature = "std")]
         fn eprintln_graph(&self) {
             eprintln!("{}", self.graph.format_dot(&self.debug_info));
         }
