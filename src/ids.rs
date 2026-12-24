@@ -173,17 +173,17 @@ impl FromStr for GlobalId {
 impl Hash for GlobalId {
     #[inline]
     fn hash<H: Hasher>(&self, state: &mut H) {
-        let as_impl: &GlobalIdImpl = unsafe { core::mem::transmute(self) };
+        let as_impl: GlobalIdImpl = unsafe { core::mem::transmute(*self) };
         // this is written so that it works regardless of the concrete type of GlobalIdImpl
-        Hash::hash(as_impl, state);
+        Hash::hash(&as_impl, state);
     }
 }
 
 // Since Hash was implemented explicitly, we have to do it for PartialEq as well.
 impl PartialEq for GlobalId {
     fn eq(&self, other: &Self) -> bool {
-        let self_impl: &GlobalIdImpl = unsafe { core::mem::transmute(self) };
-        let other_impl: &GlobalIdImpl = unsafe { core::mem::transmute(other) };
+        let self_impl: GlobalIdImpl = unsafe { core::mem::transmute(*self) };
+        let other_impl: GlobalIdImpl = unsafe { core::mem::transmute(*other) };
         self_impl == other_impl
     }
 }
@@ -192,9 +192,9 @@ impl PartialEq for GlobalId {
 // sets sorted, when feature `vec-id-sets` is enabled.
 impl Ord for GlobalId {
     fn cmp(&self, other: &Self) -> Ordering {
-        let self_as_impl: &GlobalIdImpl = unsafe { core::mem::transmute(self) };
-        let other_as_impl: &GlobalIdImpl = unsafe { core::mem::transmute(other) };
-        self_as_impl.cmp(other_as_impl)
+        let self_as_impl: GlobalIdImpl = unsafe { core::mem::transmute(*self) };
+        let other_as_impl: GlobalIdImpl = unsafe { core::mem::transmute(*other) };
+        self_as_impl.cmp(&other_as_impl)
     }
 }
 
