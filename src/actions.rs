@@ -22,23 +22,29 @@
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-use std::cmp::Reverse;
-use std::marker::PhantomData;
-use std::ops::{Deref, DerefMut};
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
-
-use crate::assembly::{TriggerId, TriggerLike};
-use crate::*;
+use core::cmp::Reverse;
+use core::marker::PhantomData;
+use core::time::Duration;
 
 use vecmap::{Entry, VecMap};
+
+use crate::assembly::{TriggerId, TriggerLike};
+use crate::platform::{Arc, Mutex};
+use crate::*;
 
 /// A logical action.
 pub struct LogicalAction<T: Sync>(pub(crate) Action<Logical, T>);
 
 /// A physical action. Physical actions may only be used with
 /// the API of [AsyncCtx](crate::AsyncCtx).
-/// See [ReactionCtx::spawn_physical_thread](crate::ReactionCtx::spawn_physical_thread).
+#[cfg_attr(
+    feature = "std",
+    doc = "See [ReactionCtx::spawn_physical_thread](crate::ReactionCtx::spawn_physical_thread)."
+)]
+#[cfg_attr(
+    not(feature = "std"),
+    doc = "See [ReactionCtx::new_async_ctx](crate::ReactionCtx::new_async_ctx)."
+)]
 pub struct PhysicalAction<T: Sync>(pub(crate) Action<Physical, T>);
 
 pub(crate) struct Logical;
@@ -226,7 +232,19 @@ mod test {
 /// reference is unique and protected by a lock. All operations
 /// on the action are
 ///
-/// See [crate::ReactionCtx::spawn_physical_thread].
+/// With the `embassy` backend, the lock is a critical section:
+/// closures passed to [use_ref](crate::ReactionCtx::use_ref) run
+/// with interrupts disabled. Keep them short, or clone the value
+/// out and use it afterwards.
+///
+#[cfg_attr(
+    feature = "std",
+    doc = "See [ReactionCtx::spawn_physical_thread](crate::ReactionCtx::spawn_physical_thread)."
+)]
+#[cfg_attr(
+    not(feature = "std"),
+    doc = "See [ReactionCtx::new_async_ctx](crate::ReactionCtx::new_async_ctx)."
+)]
 #[derive(Clone)]
 pub struct PhysicalActionRef<T: Sync>(Arc<Mutex<PhysicalAction<T>>>);
 
@@ -236,22 +254,19 @@ impl<T: Sync> PhysicalActionRef<T> {
     }
 
     pub(crate) fn use_mut<O>(&self, f: impl FnOnce(&mut PhysicalAction<T>) -> O) -> Result<O, ()> {
-        let mut refmut = self.0.deref().lock().map_err(|_| ())?;
-
-        Ok(f(refmut.deref_mut()))
+        self.0.with(f)
     }
 
     pub(crate) fn use_mut_p<O, P>(&self, p: P, f: impl FnOnce(&mut PhysicalAction<T>, P) -> O) -> Result<O, P> {
-        match self.0.deref().lock() {
-            Ok(mut refmut) => Ok(f(refmut.deref_mut(), p)),
-            Err(_) => Err(p),
-        }
+        let mut p = Some(p);
+        // if the lock fails, the closure isn't called and `p` is still there
+        self.0
+            .with(|action| f(action, p.take().unwrap()))
+            .map_err(|()| p.take().unwrap())
     }
 
     pub(crate) fn use_value<O>(&self, f: impl FnOnce(&PhysicalAction<T>) -> O) -> Result<O, ()> {
-        let r#ref = self.0.deref().lock().map_err(|_| ())?;
-
-        Ok(f(r#ref.deref()))
+        self.0.with(|action| f(action))
     }
 }
 

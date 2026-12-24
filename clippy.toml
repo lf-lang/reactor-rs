@@ -1,2 +1,2 @@
 too-many-arguments-threshold = 10
-msrv = "1.57.0"
+msrv = "1.96.0"

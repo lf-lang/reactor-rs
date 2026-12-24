@@ -1,12 +1,11 @@
-use std::borrow::Cow;
-use std::collections::VecDeque;
-use std::fmt::{Display, Formatter};
-use std::time::Instant;
+use alloc::borrow::Cow;
+use alloc::collections::VecDeque;
+use core::fmt::{Display, Formatter};
 
 use super::ReactionPlan;
 use crate::scheduler::dependencies::{DataflowInfo, ExecutableReactions};
 use crate::triggers::TriggerId;
-use crate::*;
+use crate::{Instant, *};
 
 /// The tag of an event.
 ///
@@ -46,7 +45,7 @@ impl EventTag {
     /// of the app.
     ///
     /// ```no_run
-    /// # use std::time::Instant;
+    /// # use reactor_rt::Instant;
     /// # use reactor_rt::EventTag;
     /// # let t0: Instant = unimplemented!();
     /// # let tag1: EventTag = unimplemented!();
@@ -113,7 +112,7 @@ impl EventTag {
 }
 
 impl Display for EventTag {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         let elapsed = self.offset_from_t0;
         write!(
             f,
@@ -173,7 +172,7 @@ pub(super) struct PhysicalEvent {
 
 impl PhysicalEvent {
     /// Turn a [PhysicalEvent] into an [Event] within the scheduler.
-    pub(super) fn make_executable(self, dataflow: &DataflowInfo) -> Event {
+    pub(super) fn make_executable(self, dataflow: &DataflowInfo) -> Event<'_> {
         let PhysicalEvent { tag, trigger_id, terminate } = self;
         Event {
             tag,
@@ -187,6 +186,21 @@ impl PhysicalEvent {
     }
     pub fn terminate_at(tag: EventTag) -> Self {
         Self { tag, trigger_id: None, terminate: true }
+    }
+}
+
+// The channel through which physical events reach the scheduler.
+cfg_if! {
+    if #[cfg(feature = "std")] {
+        pub(super) type EventReceiver = crate::platform::Receiver<PhysicalEvent>;
+        pub(super) type EventSender = crate::platform::Sender<PhysicalEvent>;
+    } else {
+        /// Max number of physical events waiting for the scheduler.
+        /// When the queue is full, sending more fails.
+        pub(super) const EVENT_QUEUE_CAPACITY: usize = 16;
+
+        pub(super) type EventReceiver = crate::platform::Receiver<PhysicalEvent, EVENT_QUEUE_CAPACITY>;
+        pub(super) type EventSender = crate::platform::Sender<PhysicalEvent, EVENT_QUEUE_CAPACITY>;
     }
 }
 

@@ -21,10 +21,9 @@
  * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-use std::time::Instant;
-
 use super::*;
 use crate::assembly::{TriggerId, TriggerLike};
+use crate::Instant;
 
 /// A timer is conceptually a logical action that may re-schedule
 /// itself periodically.
@@ -72,7 +71,7 @@ impl ReactionTrigger<()> for Timer {
         } else if elapsed < self.offset || !self.is_periodic() {
             false
         } else {
-            ((elapsed - self.offset).as_nanos() % self.period.as_nanos()) == 0
+            (elapsed - self.offset).as_nanos().is_multiple_of(self.period.as_nanos())
         }
     }
 
