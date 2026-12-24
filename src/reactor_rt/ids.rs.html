@@ -173,17 +173,17 @@
 <a href=#173 id=173 data-nosnippet>173</a></span><span class="kw">impl </span>Hash <span class="kw">for </span>GlobalId {
 <a href=#174 id=174 data-nosnippet>174</a>    <span class="attr">#[inline]
 <a href=#175 id=175 data-nosnippet>175</a>    </span><span class="kw">fn </span>hash&lt;H: Hasher&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, state: <span class="kw-2">&amp;mut </span>H) {
-<a href=#176 id=176 data-nosnippet>176</a>        <span class="kw">let </span>as_impl: <span class="kw-2">&amp;</span>GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(<span class="self">self</span>) };
+<a href=#176 id=176 data-nosnippet>176</a>        <span class="kw">let </span>as_impl: GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(<span class="kw-2">*</span><span class="self">self</span>) };
 <a href=#177 id=177 data-nosnippet>177</a>        <span class="comment">// this is written so that it works regardless of the concrete type of GlobalIdImpl
-<a href=#178 id=178 data-nosnippet>178</a>        </span>Hash::hash(as_impl, state);
+<a href=#178 id=178 data-nosnippet>178</a>        </span>Hash::hash(<span class="kw-2">&amp;</span>as_impl, state);
 <a href=#179 id=179 data-nosnippet>179</a>    }
 <a href=#180 id=180 data-nosnippet>180</a>}
 <a href=#181 id=181 data-nosnippet>181</a>
 <a href=#182 id=182 data-nosnippet>182</a><span class="comment">// Since Hash was implemented explicitly, we have to do it for PartialEq as well.
 <a href=#183 id=183 data-nosnippet>183</a></span><span class="kw">impl </span>PartialEq <span class="kw">for </span>GlobalId {
 <a href=#184 id=184 data-nosnippet>184</a>    <span class="kw">fn </span>eq(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; bool {
-<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw">let </span>self_impl: <span class="kw-2">&amp;</span>GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(<span class="self">self</span>) };
-<a href=#186 id=186 data-nosnippet>186</a>        <span class="kw">let </span>other_impl: <span class="kw-2">&amp;</span>GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(other) };
+<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw">let </span>self_impl: GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(<span class="kw-2">*</span><span class="self">self</span>) };
+<a href=#186 id=186 data-nosnippet>186</a>        <span class="kw">let </span>other_impl: GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(<span class="kw-2">*</span>other) };
 <a href=#187 id=187 data-nosnippet>187</a>        self_impl == other_impl
 <a href=#188 id=188 data-nosnippet>188</a>    }
 <a href=#189 id=189 data-nosnippet>189</a>}
@@ -192,9 +192,9 @@
 <a href=#192 id=192 data-nosnippet>192</a>// sets sorted, when feature `vec-id-sets` is enabled.
 <a href=#193 id=193 data-nosnippet>193</a></span><span class="kw">impl </span>Ord <span class="kw">for </span>GlobalId {
 <a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">fn </span>cmp(<span class="kw-2">&amp;</span><span class="self">self</span>, other: <span class="kw-2">&amp;</span><span class="self">Self</span>) -&gt; Ordering {
-<a href=#195 id=195 data-nosnippet>195</a>        <span class="kw">let </span>self_as_impl: <span class="kw-2">&amp;</span>GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(<span class="self">self</span>) };
-<a href=#196 id=196 data-nosnippet>196</a>        <span class="kw">let </span>other_as_impl: <span class="kw-2">&amp;</span>GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(other) };
-<a href=#197 id=197 data-nosnippet>197</a>        self_as_impl.cmp(other_as_impl)
+<a href=#195 id=195 data-nosnippet>195</a>        <span class="kw">let </span>self_as_impl: GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(<span class="kw-2">*</span><span class="self">self</span>) };
+<a href=#196 id=196 data-nosnippet>196</a>        <span class="kw">let </span>other_as_impl: GlobalIdImpl = <span class="kw">unsafe </span>{ core::mem::transmute(<span class="kw-2">*</span>other) };
+<a href=#197 id=197 data-nosnippet>197</a>        self_as_impl.cmp(<span class="kw-2">&amp;</span>other_as_impl)
 <a href=#198 id=198 data-nosnippet>198</a>    }
 <a href=#199 id=199 data-nosnippet>199</a>}
 <a href=#200 id=200 data-nosnippet>200</a>
